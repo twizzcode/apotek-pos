@@ -43,6 +43,10 @@ func main() {
 		Svc:  &service.OpnameService{Repo: &repository.OpnameRepository{DB: db}},
 		View: view,
 	}
+	returH := &handler.ReturHandler{
+		Svc:  &service.ReturService{Repo: &repository.ReturRepository{DB: db}},
+		View: view,
+	}
 
 	mux := http.NewServeMux()
 	mux.Handle("GET /static/", http.StripPrefix("/static/", http.FileServer(http.Dir("static"))))
@@ -79,9 +83,10 @@ func main() {
 	mux.Handle("GET /penjualan", pos(preview.Page("penjualan/list.html", "Riwayat Penjualan")))
 	mux.Handle("GET /penjualan/{id}", pos(preview.Page("penjualan/detail.html", "Detail Penjualan")))
 	mux.Handle("GET /penjualan/{id}/struk", pos(preview.Page("penjualan/struk.html", "Struk Penjualan")))
-	mux.Handle("GET /retur", pos(preview.Page("retur/list.html", "Retur Penjualan")))
-	mux.Handle("GET /retur/tambah", pos(preview.Page("retur/form.html", "Retur Baru")))
-	mux.Handle("GET /retur/{id}", pos(preview.Page("retur/detail.html", "Detail Retur")))
+	mux.Handle("GET /retur", pos(http.HandlerFunc(returH.Daftar)))
+	mux.Handle("GET /retur/tambah", pos(http.HandlerFunc(returH.Form)))
+	mux.Handle("POST /retur", pos(http.HandlerFunc(returH.Simpan)))
+	mux.Handle("GET /retur/{id}", pos(http.HandlerFunc(returH.Detail)))
 	mux.Handle("GET /opname", pos(http.HandlerFunc(opnameH.Daftar)))
 	mux.Handle("GET /opname/tambah", pos(http.HandlerFunc(opnameH.Form)))
 	mux.Handle("POST /opname", pos(http.HandlerFunc(opnameH.Simpan)))
