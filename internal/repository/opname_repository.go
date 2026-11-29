@@ -72,13 +72,12 @@ func (r *OpnameRepository) ByID(ctx context.Context, id int64) (model.Opname, []
 	o.Catatan = catatan.String
 
 	rows, err := r.DB.QueryContext(ctx,
-		`SELECT i.id, i.batch_id, ob.nama, b.no_batch, b.expired_at,
+		`SELECT i.id, i.batch_id, i.nama_obat, b.no_batch, b.expired_at,
 		        i.stok_sistem, i.stok_fisik, i.selisih, i.alasan
 		 FROM opname_item i
 		 JOIN batch b ON b.id = i.batch_id
-		 JOIN obat ob ON ob.id = b.obat_id
 		 WHERE i.opname_id = ?
-		 ORDER BY ob.nama, b.expired_at, b.id`, id)
+		 ORDER BY i.nama_obat, b.expired_at, b.id`, id)
 	if err != nil {
 		return o, nil, fmt.Errorf("daftar item opname: %w", err)
 	}
@@ -156,10 +155,12 @@ func (r *OpnameRepository) Buat(ctx context.Context, in model.OpnameInput) (int6
 
 	for _, it := range in.Items {
 		var sistem int
-		var noBatch string
+		var noBatch, namaObat string
 		err := tx.QueryRowContext(ctx,
-			"SELECT stok_dasar, no_batch FROM batch WHERE id = ? FOR UPDATE", it.BatchID).
-			Scan(&sistem, &noBatch)
+			`SELECT b.stok_dasar, b.no_batch, o.nama
+			 FROM batch b JOIN obat o ON o.id = b.obat_id
+			 WHERE b.id = ? FOR UPDATE OF b`, it.BatchID).
+			Scan(&sistem, &noBatch, &namaObat)
 		if errors.Is(err, sql.ErrNoRows) {
 			return 0, model.ErrNotFound
 		}
@@ -173,9 +174,9 @@ func (r *OpnameRepository) Buat(ctx context.Context, in model.OpnameInput) (int6
 		}
 
 		if _, err := tx.ExecContext(ctx,
-			`INSERT INTO opname_item (opname_id, batch_id, stok_sistem, stok_fisik, selisih, alasan)
-			 VALUES (?, ?, ?, ?, ?, ?)`,
-			opnameID, it.BatchID, sistem, it.StokFisik, selisih,
+			`INSERT INTO opname_item (opname_id, batch_id, nama_obat, stok_sistem, stok_fisik, selisih, alasan)
+			 VALUES (?, ?, ?, ?, ?, ?, ?)`,
+			opnameID, it.BatchID, namaObat, sistem, it.StokFisik, selisih,
 			sql.NullString{String: it.Alasan, Valid: it.Alasan != ""}); err != nil {
 			return 0, fmt.Errorf("simpan item opname: %w", err)
 		}
