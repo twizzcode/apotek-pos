@@ -36,6 +36,9 @@ func main() {
 	pbfSvc := &service.PBFService{Repo: &repository.PBFRepository{DB: db}}
 	pbfs := &handler.PBFHandler{Svc: pbfSvc, View: view}
 	preview := &handler.PreviewHandler{View: view}
+	obatRepo := &repository.ObatRepo{DB: db}
+	obatSvc := &service.ObatService{Repo: obatRepo}
+	obatHandler := &handler.ObatHandler{Svc: obatSvc, View: view}
 	opnameH := &handler.OpnameHandler{
 		Svc:  &service.OpnameService{Repo: &repository.OpnameRepository{DB: db}},
 		View: view,
@@ -55,10 +58,15 @@ func main() {
 
 	pos := auth.RequireRole("admin", "apoteker")
 	admin := auth.RequireRole("admin")
-	mux.Handle("GET /obat", pos(preview.Page("obat/list.html", "Obat & Satuan")))
-	mux.Handle("GET /obat/tambah", admin(preview.Page("obat/form.html", "Tambah Obat")))
-	mux.Handle("GET /obat/{id}", pos(preview.Page("obat/detail.html", "Detail Obat")))
-	mux.Handle("GET /obat/{id}/edit", admin(preview.Page("obat/form.html", "Edit Obat")))
+	// Modul Obat
+	mux.Handle("GET /obat", pos(http.HandlerFunc(obatHandler.Daftar)))
+	mux.Handle("GET /obat/tambah", admin(http.HandlerFunc(obatHandler.FormTambah)))
+	mux.Handle("POST /obat/tambah", admin(http.HandlerFunc(obatHandler.Buat)))
+	mux.Handle("GET /obat/{id}", pos(http.HandlerFunc(obatHandler.Detail)))
+	mux.Handle("GET /obat/{id}/edit", admin(http.HandlerFunc(obatHandler.FormEdit)))
+	mux.Handle("POST /obat/{id}/edit", admin(http.HandlerFunc(obatHandler.Update)))
+	mux.Handle("POST /obat/{id}/status", admin(http.HandlerFunc(obatHandler.Status)))
+	mux.Handle("POST /obat/{id}/hapus", admin(http.HandlerFunc(obatHandler.Hapus)))
 	mux.Handle("GET /pbf", pos(http.HandlerFunc(pbfs.Daftar)))
 	mux.Handle("GET /pbf/{id}/edit", admin(http.HandlerFunc(pbfs.Edit)))
 	mux.Handle("POST /pbf", admin(http.HandlerFunc(pbfs.Buat)))

@@ -7,6 +7,12 @@ document.addEventListener("click", event => {
   if (add) {
     const list = document.querySelector(`[data-list="${add.dataset.addRow}"]`);
     const row = list.firstElementChild.cloneNode(true);
+    const savedUnit = row.querySelector("[data-saved-unit]");
+    if (savedUnit) {
+      savedUnit.remove();
+      row.querySelector('select[name="satuan_id"]').disabled = false;
+      row.querySelector(".row-remove").hidden = false;
+    }
     row.querySelectorAll("input").forEach(input => input.value = input.type === "number" ? "1" : "");
     list.append(row);
   }
