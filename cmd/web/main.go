@@ -54,6 +54,11 @@ func main() {
 		View:    view,
 	}
 
+	kasirH := &handler.PenjualanHandler{
+		Svc:  &service.PenjualanService{Obat: obatRepo},
+		View: view,
+	}
+
 	mux := http.NewServeMux()
 	mux.Handle("GET /static/", http.StripPrefix("/static/", http.FileServer(http.Dir("static"))))
 	mux.HandleFunc("GET /login", authHandler.FormLogin)
@@ -86,7 +91,7 @@ func main() {
 	mux.Handle("GET /penerimaan/tambah", pos(http.HandlerFunc(penerimaanH.Form)))
 	mux.Handle("POST /penerimaan", pos(http.HandlerFunc(penerimaanH.Simpan)))
 	mux.Handle("GET /penerimaan/{id}", pos(http.HandlerFunc(penerimaanH.Detail)))
-	mux.Handle("GET /kasir", pos(preview.Page("kasir/index.html", "Kasir")))
+	mux.Handle("GET /kasir", pos(http.HandlerFunc(kasirH.Kasir)))
 	mux.Handle("GET /penjualan", pos(preview.Page("penjualan/list.html", "Riwayat Penjualan")))
 	mux.Handle("GET /penjualan/{id}", pos(preview.Page("penjualan/detail.html", "Detail Penjualan")))
 	mux.Handle("GET /penjualan/{id}/struk", pos(preview.Page("penjualan/struk.html", "Struk Penjualan")))
