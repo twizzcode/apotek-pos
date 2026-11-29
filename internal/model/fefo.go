@@ -20,7 +20,11 @@ type AlokasiBatch struct {
 	HargaBeliDasar string
 }
 
-var ErrAlokasiGagal = errors.New("stok tidak cukup atau qty tidak valid")
+var (
+	ErrAlokasiGagal      = errors.New("stok tidak cukup atau qty tidak valid")
+	ErrItemTidakTersedia = errors.New("obat atau satuan tidak tersedia")
+	ErrBayarKurang       = errors.New("uang bayar kurang")
+)
 
 // AlokasiFEFO mengambil stok dari batch yang paling cepat kedaluwarsa.
 func AlokasiFEFO(batches []BatchFEFO, qty int64) ([]AlokasiBatch, error) {
