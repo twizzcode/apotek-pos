@@ -2,7 +2,6 @@ package service
 
 import (
 	"context"
-	"errors"
 	"fmt"
 
 	"github.com/twizzcode/apotek-pos/internal/model"
@@ -15,6 +14,11 @@ type KatalogKasir interface {
 type PenjualanService struct {
 	Obat KatalogKasir
 }
+
+// KeranjangError adalah kesalahan input yang boleh ditampilkan ke kasir.
+type KeranjangError string
+
+func (e KeranjangError) Error() string { return string(e) }
 
 // Cari menampilkan obat yang bisa dijual.
 func (s *PenjualanService) Cari(ctx context.Context, q string) ([]model.Obat, error) {
@@ -34,7 +38,7 @@ func (s *PenjualanService) Hitung(ctx context.Context, items []model.ItemKeranja
 
 	for _, item := range items {
 		if item.Qty <= 0 {
-			return model.Keranjang{}, errors.New("qty harus lebih dari 0")
+			return model.Keranjang{}, KeranjangError("qty harus lebih dari 0")
 		}
 
 		ketemu := false
@@ -49,7 +53,7 @@ func (s *PenjualanService) Hitung(ctx context.Context, items []model.ItemKeranja
 				isi := int64(sat.Isi)
 				sisa := int64(o.StokLayak) - terpakai[item.ObatID]
 				if item.Qty > sisa/isi {
-					return model.Keranjang{}, fmt.Errorf("stok %s tidak cukup", o.Nama)
+					return model.Keranjang{}, KeranjangError("stok " + o.Nama + " tidak cukup")
 				}
 
 				qtyDasar := item.Qty * isi
@@ -70,7 +74,7 @@ func (s *PenjualanService) Hitung(ctx context.Context, items []model.ItemKeranja
 		}
 
 		if !ketemu {
-			return model.Keranjang{}, errors.New("obat atau satuan tidak tersedia")
+			return model.Keranjang{}, KeranjangError("obat atau satuan tidak tersedia")
 		}
 	}
 

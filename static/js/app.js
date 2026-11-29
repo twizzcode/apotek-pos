@@ -16,42 +16,78 @@ document.addEventListener("click", event => {
     row.querySelectorAll("input").forEach(input => input.value = input.type === "number" ? "1" : "");
     list.append(row);
   }
-  const product = event.target.closest("[data-add-cart]");
-  if (product) addCart(...product.dataset.addCart.split("|"));
-  if (event.target.closest("[data-clear-cart]")) { cart.length = 0; renderCart(); }
+
   if (event.target.closest("[data-print]")) window.print();
 });
 
-const cart = [];
-function addCart(name, unit, price) {
-  const found = cart.find(item => item.name === name && item.unit === unit);
-  found ? found.qty++ : cart.push({ name, unit, price: Number(price), qty: 1 });
-  renderCart();
+const cartList = document.querySelector("[data-cart-list]");
+const kunci = "keranjang-kasir";
+let cart = [];
+let total = 0;
+let antrean = Promise.resolve();
+
+const aman = teks => String(teks).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+
+// Setiap perubahan dicek server dulu. Kalau ditolak, keranjang lama dipakai.
+function ubahKeranjang(buat, saatDitolak) {
+  antrean = antrean.then(async () => {
+    const items = buat(cart.map(({ ObatID, ObatSatuanID, Qty }) => ({ ObatID, ObatSatuanID, Qty })));
+    const res = await fetch("/kasir/hitung", { method: "POST", body: JSON.stringify(items) });
+    if (!res.ok) {
+      alert(await res.text());
+      if (res.status === 400) saatDitolak?.();
+      return;
+    }
+    const data = await res.json();
+    cart = data.Baris || [];
+    total = data.Total;
+    sessionStorage.setItem(kunci, JSON.stringify(cart));
+    renderCart();
+  }).catch(() => alert("Keranjang gagal diperbarui. Muat ulang halaman."));
 }
+
 function renderCart() {
-  const list = document.querySelector("[data-cart-list]");
-  if (!list) return;
-  list.innerHTML = cart.length ? cart.map((item, i) => `<div class="cart-item"><div><strong>${item.name}</strong><small>${item.unit} · ${rupiah(item.price)}</small></div><div class="qty"><button type="button" data-cart-minus="${i}">−</button><span>${item.qty}</span><button type="button" data-cart-plus="${i}">+</button></div><b>${rupiah(item.qty * item.price)}</b></div>`).join("") : '<div class="cart-empty">Pilih obat untuk menambahkannya.</div>';
-  const total = cart.reduce((sum, item) => sum + item.qty * item.price, 0);
+  cartList.innerHTML = cart.length ? cart.map((item, i) => `<div class="cart-item"><div><strong>${aman(item.Nama)}</strong><small>${aman(item.Satuan)} · ${rupiah(item.Harga)}</small></div><div class="qty"><button type="button" data-cart-minus="${i}">−</button><span>${item.Qty}</span><button type="button" data-cart-plus="${i}">+</button></div><b>${rupiah(item.Subtotal)}</b></div>`).join("") : '<div class="cart-empty">Pilih obat untuk menambahkannya.</div>';
   document.querySelector("[data-cart-total]").textContent = rupiah(total);
-  updateChange(total);
+  updateChange();
 }
-document.addEventListener("click", event => {
-  const plus = event.target.closest("[data-cart-plus]");
-  const minus = event.target.closest("[data-cart-minus]");
-  if (plus) cart[Number(plus.dataset.cartPlus)].qty++;
-  if (minus) {
-    const index = Number(minus.dataset.cartMinus);
-    cart[index].qty--;
-    if (!cart[index].qty) cart.splice(index, 1);
-  }
-  if (plus || minus) renderCart();
-});
-document.querySelector("[data-payment]")?.addEventListener("input", () => updateChange(cart.reduce((sum, item) => sum + item.qty * item.price, 0)));
-function updateChange(total) {
+
+function updateChange() {
   const payment = Number(document.querySelector("[data-payment]")?.value || 0);
   const change = document.querySelector("[data-change]");
   if (change) change.textContent = rupiah(Math.max(0, payment - total));
+}
+
+document.addEventListener("click", event => {
+  const product = event.target.closest("[data-obat-id]");
+  const plus = event.target.closest("[data-cart-plus]");
+  const minus = event.target.closest("[data-cart-minus]");
+
+  if (product) {
+    const ObatID = Number(product.dataset.obatId);
+    const ObatSatuanID = Number(product.dataset.obatSatuanId);
+    ubahKeranjang(items => {
+      const ada = items.find(i => i.ObatSatuanID === ObatSatuanID);
+      ada ? ada.Qty++ : items.push({ ObatID, ObatSatuanID, Qty: 1 });
+      return items;
+    });
+  }
+  if (plus || minus) {
+    const index = Number(plus ? plus.dataset.cartPlus : minus.dataset.cartMinus);
+    const id = cart[index].ObatSatuanID;
+    ubahKeranjang(items => items
+      .map(i => i.ObatSatuanID === id ? { ...i, Qty: i.Qty + (plus ? 1 : -1) } : i)
+      .filter(i => i.Qty > 0));
+  }
+  if (event.target.closest("[data-clear-cart]")) ubahKeranjang(() => []);
+});
+
+document.querySelector("[data-payment]")?.addEventListener("input", updateChange);
+
+// Pulihkan keranjang setelah cari obat atau refresh.
+if (cartList) {
+  cart = JSON.parse(sessionStorage.getItem(kunci) || "[]");
+  ubahKeranjang(items => items, () => ubahKeranjang(() => []));
 }
 
 document.addEventListener("input", event => {

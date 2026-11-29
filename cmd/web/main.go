@@ -92,6 +92,7 @@ func main() {
 	mux.Handle("POST /penerimaan", pos(http.HandlerFunc(penerimaanH.Simpan)))
 	mux.Handle("GET /penerimaan/{id}", pos(http.HandlerFunc(penerimaanH.Detail)))
 	mux.Handle("GET /kasir", pos(http.HandlerFunc(kasirH.Kasir)))
+	mux.Handle("POST /kasir/hitung", pos(http.HandlerFunc(kasirH.Hitung)))
 	mux.Handle("GET /penjualan", pos(preview.Page("penjualan/list.html", "Riwayat Penjualan")))
 	mux.Handle("GET /penjualan/{id}", pos(preview.Page("penjualan/detail.html", "Detail Penjualan")))
 	mux.Handle("GET /penjualan/{id}/struk", pos(preview.Page("penjualan/struk.html", "Struk Penjualan")))

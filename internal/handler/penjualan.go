@@ -1,9 +1,12 @@
 package handler
 
 import (
+	"encoding/json"
+	"errors"
 	"net/http"
 	"strings"
 
+	"github.com/twizzcode/apotek-pos/internal/model"
 	"github.com/twizzcode/apotek-pos/internal/service"
 )
 
@@ -27,4 +30,28 @@ func (h *PenjualanHandler) Kasir(w http.ResponseWriter, r *http.Request) {
 		Data:  obat,
 		Query: q,
 	})
+}
+
+// Hitung mengecek isi keranjang dan mengembalikan total dari server.
+func (h *PenjualanHandler) Hitung(w http.ResponseWriter, r *http.Request) {
+	var items []model.ItemKeranjang
+	r.Body = http.MaxBytesReader(w, r.Body, 1<<16)
+	if err := json.NewDecoder(r.Body).Decode(&items); err != nil {
+		http.Error(w, "Data keranjang tidak valid", http.StatusBadRequest)
+		return
+	}
+
+	keranjang, err := h.Svc.Hitung(r.Context(), items)
+	var salah service.KeranjangError
+	if errors.As(err, &salah) {
+		http.Error(w, salah.Error(), http.StatusBadRequest)
+		return
+	}
+	if err != nil {
+		gagal(w, err)
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	_ = json.NewEncoder(w).Encode(keranjang)
 }

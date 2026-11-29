@@ -19,7 +19,7 @@
             <button class="product-card" type="button" data-add-cart="{{$o.Nama}}|{{$s.Nama}}|{{$s.HargaJual}}"
                 data-obat-id="{{$o.ID}}" data-obat-satuan-id="{{$s.ID}}">
                 <strong>{{$o.Nama}}</strong><span>{{$s.Nama}} · isi {{$s.Isi}}</span><small>Stok: {{$s.StokTersedia}}
-                    {{$s.Nama}}</small><b>Rp{{$s.HargaJual}}</b>
+                    {{$s.Nama}}</small><b>{{rupiah $s.HargaJual}}</b>
             </button>
             {{end}}{{else}}
             <p class="muted">Obat tidak ditemukan atau stok kosong.</p>
