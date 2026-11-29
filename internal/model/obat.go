@@ -1,6 +1,11 @@
 package model
 
-import "time"
+import (
+	"errors"
+	"time"
+)
+
+var ErrSatuanDasarTerkunci = errors.New("Satuan dasar tidak bisa diubah setelah obat memiliki batch")
 
 // Obat menyimpan informasi utama obat.
 type Obat struct {
@@ -31,12 +36,12 @@ type Satuan struct {
 // ObatSatuan menyimpan konversi kemasan
 // dan harga jual untuk setiap obat.
 type ObatSatuan struct {
-	ID        int64
-	ObatID    int64
-	SatuanID  int64
-	Nama      string
-	Isi       int64
-	HargaJual int64
+	ID           int64
+	ObatID       int64
+	SatuanID     int64
+	Nama         string
+	Isi          int64
+	HargaJual    int64
 	StokTersedia int64
 }
 

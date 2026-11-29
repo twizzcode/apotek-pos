@@ -67,10 +67,8 @@ func (s *ObatService) Daftar(
 }
 
 // Katalog mengambil daftar obat yang tersedia untuk transaksi.
-func (s *ObatService) Katalog(
-	ctx context.Context,
-) ([]model.Obat, error) {
-	return s.Repo.Katalog(ctx)
+func (s *ObatService) Katalog(ctx context.Context, pencarian string) ([]model.Obat, error) {
+	return s.Repo.Katalog(ctx, pencarian)
 }
 
 // Detail mengambil informasi lengkap obat.
@@ -140,7 +138,11 @@ func (s *ObatService) Update(
 		Aktif:         aktif,
 	}
 
-	return s.Repo.Update(ctx, id, obat, satuan)
+	err := s.Repo.Update(ctx, id, obat, satuan)
+	if err == model.ErrSatuanDasarTerkunci {
+		return &ValidasiError{err.Error()}
+	}
+	return err
 }
 
 // UbahStatus mengubah status aktif obat.

@@ -169,49 +169,45 @@ func (r *ObatRepo) Semua(
 	return daftar, nil
 }
 
-
 // Katalog mengambil obat aktif yang memiliki stok layak jual.
-func (r *ObatRepo) Katalog(
-    ctx context.Context,
-) ([]model.Obat, error) {
+func (r *ObatRepo) Katalog(ctx context.Context, pencarian string) ([]model.Obat, error) {
+	daftar, err := r.Semua(ctx, pencarian, "aktif")
+	if err != nil {
+		return nil, err
+	}
 
-    daftar, err := r.Semua(ctx, "", "aktif")
-    if err != nil {
-        return nil, err
-    }
+	var katalog []model.Obat
 
-    var katalog []model.Obat
+	for _, obat := range daftar {
+		if obat.StokLayak <= 0 {
+			continue
+		}
 
-    for _, obat := range daftar {
-        if obat.StokLayak <= 0 {
-            continue
-        }
+		var satuanTersedia []model.ObatSatuan
 
-        var satuanTersedia []model.ObatSatuan
+		for _, satuan := range obat.Satuan {
+			if satuan.Isi <= 0 {
+				continue
+			}
 
-        for _, satuan := range obat.Satuan {
-            if satuan.Isi <= 0 {
-                continue
-            }
+			satuan.StokTersedia = obat.StokLayak / satuan.Isi
 
-            satuan.StokTersedia = obat.StokLayak / satuan.Isi
+			if satuan.StokTersedia > 0 {
+				satuanTersedia = append(
+					satuanTersedia,
+					satuan,
+				)
+			}
+		}
 
-            if satuan.StokTersedia > 0 {
-                satuanTersedia = append(
-                    satuanTersedia,
-                    satuan,
-                )
-            }
-        }
+		obat.Satuan = satuanTersedia
 
-        obat.Satuan = satuanTersedia
+		if len(obat.Satuan) > 0 {
+			katalog = append(katalog, obat)
+		}
+	}
 
-        if len(obat.Satuan) > 0 {
-            katalog = append(katalog, obat)
-        }
-    }
-
-    return katalog, nil
+	return katalog, nil
 }
 
 // ByID mengambil informasi utama obat berdasarkan ID.
@@ -507,20 +503,29 @@ func (r *ObatRepo) Update(
 	}
 	defer tx.Rollback()
 
-	// Memastikan obat tersedia dan mengunci barisnya.
-	var obatID int64
+	var satuanDasarLama int64
 	err = tx.QueryRowContext(ctx, `
-		SELECT id
+		SELECT satuan_dasar_id
 		FROM obat
 		WHERE id = ? AND deleted_at IS NULL
 		FOR UPDATE
-	`, id).Scan(&obatID)
+	`, id).Scan(&satuanDasarLama)
 
 	if errors.Is(err, sql.ErrNoRows) {
 		return model.ErrNotFound
 	}
 	if err != nil {
 		return fmt.Errorf("cari obat: %w", err)
+	}
+
+	if satuanDasarLama != obat.SatuanDasarID {
+		var adaBatch bool
+		if err := tx.QueryRowContext(ctx, "SELECT EXISTS(SELECT 1 FROM batch WHERE obat_id = ?)", id).Scan(&adaBatch); err != nil {
+			return fmt.Errorf("periksa batch obat: %w", err)
+		}
+		if adaBatch {
+			return model.ErrSatuanDasarTerkunci
+		}
 	}
 
 	// Memperbarui informasi utama obat.

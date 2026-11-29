@@ -56,7 +56,7 @@
     <div class="section-head">
         <div>
             <h2>Konversi dan Harga Jual</h2>
-            <p class="muted">Isi menunjukkan jumlah satuan dasar.</p>
+            <p class="muted">Isi menunjukkan jumlah satuan dasar. Konversi yang sudah tersimpan tidak dihapus agar riwayat penerimaan tetap utuh.</p>
         </div>
         <button class="btn" type="button" data-add-row="conversion-row">
             + Satuan
@@ -71,7 +71,8 @@
             <div class="repeat-row">
                 <label>
                     Satuan
-                    <select name="satuan_id" required>
+                    {{if .ID}}<input type="hidden" name="satuan_id" value="{{.SatuanID}}" data-saved-unit>{{end}}
+                    <select name="satuan_id" {{if .ID}}disabled{{end}} required>
                         {{range $.Data.Satuan}}
                         <option
                             value="{{.ID}}"
@@ -95,8 +96,7 @@
                         min="0" value="{{.HargaJual}}" required>
                 </label>
 
-                <button class="btn btn-danger row-remove"
-                    type="button">Hapus</button>
+                <button class="btn btn-danger row-remove" type="button" {{if .ID}}hidden{{end}}>Hapus</button>
             </div>
             {{end}}
         {{else}}

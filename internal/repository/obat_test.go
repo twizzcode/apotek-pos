@@ -191,10 +191,10 @@ func TestObatRepoUpdateBerhasil(t *testing.T) {
 
 	mock.ExpectBegin()
 
-	mock.ExpectQuery("SELECT id").
+	mock.ExpectQuery("SELECT satuan_dasar_id").
 		WithArgs(int64(10)).
 		WillReturnRows(
-			sqlmock.NewRows([]string{"id"}).AddRow(10),
+			sqlmock.NewRows([]string{"satuan_dasar_id"}).AddRow(1),
 		)
 
 	mock.ExpectExec("UPDATE obat").
@@ -226,6 +226,30 @@ func TestObatRepoUpdateBerhasil(t *testing.T) {
 	}
 }
 
+func TestObatRepoUpdateMenolakPerubahanSatuanDasarJikaAdaBatch(t *testing.T) {
+	db, mock, err := sqlmock.New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+
+	mock.ExpectBegin()
+	mock.ExpectQuery("SELECT satuan_dasar_id.*FOR UPDATE").WithArgs(int64(10)).
+		WillReturnRows(sqlmock.NewRows([]string{"satuan_dasar_id"}).AddRow(1))
+	mock.ExpectQuery("SELECT EXISTS.*FROM batch").WithArgs(int64(10)).
+		WillReturnRows(sqlmock.NewRows([]string{"ada"}).AddRow(true))
+	mock.ExpectRollback()
+
+	repo := &ObatRepo{DB: db}
+	err = repo.Update(context.Background(), 10, model.Obat{SatuanDasarID: 2}, []model.ObatSatuan{{SatuanID: 2, Isi: 1}})
+	if !errors.Is(err, model.ErrSatuanDasarTerkunci) {
+		t.Fatalf("ingin ErrSatuanDasarTerkunci, dapat %v", err)
+	}
+	if err := mock.ExpectationsWereMet(); err != nil {
+		t.Fatal(err)
+	}
+}
+
 func TestObatRepoUpdateTidakDitemukan(t *testing.T) {
 	db, mock, err := sqlmock.New()
 	if err != nil {
@@ -248,7 +272,7 @@ func TestObatRepoUpdateTidakDitemukan(t *testing.T) {
 
 	mock.ExpectBegin()
 
-	mock.ExpectQuery("SELECT id").
+	mock.ExpectQuery("SELECT satuan_dasar_id").
 		WithArgs(int64(99)).
 		WillReturnRows(
 			sqlmock.NewRows([]string{"id"}),
@@ -290,10 +314,10 @@ func TestObatRepoUpdateRollback(t *testing.T) {
 
 	mock.ExpectBegin()
 
-	mock.ExpectQuery("SELECT id").
+	mock.ExpectQuery("SELECT satuan_dasar_id").
 		WithArgs(int64(10)).
 		WillReturnRows(
-			sqlmock.NewRows([]string{"id"}).AddRow(10),
+			sqlmock.NewRows([]string{"satuan_dasar_id"}).AddRow(1),
 		)
 
 	mock.ExpectExec("UPDATE obat").
@@ -434,9 +458,9 @@ func TestObatRepoKatalogBerhasil(t *testing.T) {
 		2026, 11, 25, 10, 0, 0, 0, time.UTC,
 	)
 
-	// Mock query daftar obat aktif.
-	mock.ExpectQuery("FROM obat o").
-		WithArgs(true).
+	// Pencarian katalog harus tetap menyaring obat aktif.
+	mock.ExpectQuery(`FROM obat o.*LOWER\(o.nama\) LIKE LOWER\(\?\).*o.aktif`).
+		WithArgs("%pARa%", true).
 		WillReturnRows(
 			sqlmock.NewRows([]string{
 				"id", "nama", "satuan_dasar_id",
@@ -464,7 +488,7 @@ func TestObatRepoKatalogBerhasil(t *testing.T) {
 				AddRow(1, 1, 1, "Tablet", 1, 2500),
 		)
 
-	daftar, err := repo.Katalog(context.Background())
+	daftar, err := repo.Katalog(context.Background(), " pARa ")
 	if err != nil {
 		t.Fatalf("gagal mengambil katalog obat: %v", err)
 	}
@@ -543,7 +567,7 @@ func TestObatRepoKatalogKosong(t *testing.T) {
 			}),
 		)
 
-	daftar, err := repo.Katalog(context.Background())
+	daftar, err := repo.Katalog(context.Background(), "")
 	if err != nil {
 		t.Fatalf("tidak seharusnya menghasilkan error: %v", err)
 	}
@@ -576,7 +600,7 @@ func TestObatRepoKatalogDatabaseError(t *testing.T) {
 		WithArgs(true).
 		WillReturnError(dbError)
 
-	daftar, err := repo.Katalog(context.Background())
+	daftar, err := repo.Katalog(context.Background(), "")
 
 	if err == nil {
 		t.Fatal("seharusnya menghasilkan error database")

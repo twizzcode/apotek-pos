@@ -196,7 +196,15 @@ func (h *ObatHandler) Update(w http.ResponseWriter, r *http.Request) {
 	)
 
 	if err != nil {
-		gagal(w, err)
+		var validasi *service.ValidasiError
+		switch {
+		case errors.As(err, &validasi):
+			http.Error(w, validasi.Error(), http.StatusBadRequest)
+		case errors.Is(err, model.ErrNotFound):
+			http.NotFound(w, r)
+		default:
+			gagal(w, err)
+		}
 		return
 	}
 

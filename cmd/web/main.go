@@ -33,10 +33,16 @@ func main() {
 	authHandler := &handler.AuthHandler{Svc: userSvc, Auth: auth, View: view}
 	dashboard := &handler.DashboardHandler{Repo: &repository.DashboardRepo{DB: db}, View: view}
 	users := &handler.UserHandler{Svc: userSvc, View: view}
+	pbfSvc := &service.PBFService{Repo: &repository.PBFRepository{DB: db}}
+	pbfs := &handler.PBFHandler{Svc: pbfSvc, View: view}
 	preview := &handler.PreviewHandler{View: view}
 	obatRepo := &repository.ObatRepo{DB: db}
 	obatSvc := &service.ObatService{Repo: obatRepo}
 	obatHandler := &handler.ObatHandler{Svc: obatSvc, View: view}
+	opnameH := &handler.OpnameHandler{
+		Svc:  &service.OpnameService{Repo: &repository.OpnameRepository{DB: db}},
+		View: view,
+	}
 
 	mux := http.NewServeMux()
 	mux.Handle("GET /static/", http.StripPrefix("/static/", http.FileServer(http.Dir("static"))))
@@ -61,7 +67,11 @@ func main() {
 	mux.Handle("POST /obat/{id}/edit", admin(http.HandlerFunc(obatHandler.Update)))
 	mux.Handle("POST /obat/{id}/status", admin(http.HandlerFunc(obatHandler.Status)))
 	mux.Handle("POST /obat/{id}/hapus", admin(http.HandlerFunc(obatHandler.Hapus)))
-	mux.Handle("GET /pbf", pos(preview.Page("pbf/list.html", "PBF")))
+	mux.Handle("GET /pbf", pos(http.HandlerFunc(pbfs.Daftar)))
+	mux.Handle("GET /pbf/{id}/edit", admin(http.HandlerFunc(pbfs.Edit)))
+	mux.Handle("POST /pbf", admin(http.HandlerFunc(pbfs.Buat)))
+	mux.Handle("POST /pbf/{id}", admin(http.HandlerFunc(pbfs.Ubah)))
+	mux.Handle("POST /pbf/{id}/status", admin(http.HandlerFunc(pbfs.Status)))
 	mux.Handle("GET /penerimaan", pos(preview.Page("penerimaan/list.html", "Penerimaan")))
 	mux.Handle("GET /penerimaan/tambah", pos(preview.Page("penerimaan/form.html", "Penerimaan Baru")))
 	mux.Handle("GET /penerimaan/{id}", pos(preview.Page("penerimaan/detail.html", "Detail Penerimaan")))
@@ -72,9 +82,10 @@ func main() {
 	mux.Handle("GET /retur", pos(preview.Page("retur/list.html", "Retur Penjualan")))
 	mux.Handle("GET /retur/tambah", pos(preview.Page("retur/form.html", "Retur Baru")))
 	mux.Handle("GET /retur/{id}", pos(preview.Page("retur/detail.html", "Detail Retur")))
-	mux.Handle("GET /opname", pos(preview.Page("opname/list.html", "Stock Opname")))
-	mux.Handle("GET /opname/tambah", pos(preview.Page("opname/form.html", "Opname Baru")))
-	mux.Handle("GET /opname/{id}", pos(preview.Page("opname/detail.html", "Detail Opname")))
+	mux.Handle("GET /opname", pos(http.HandlerFunc(opnameH.Daftar)))
+	mux.Handle("GET /opname/tambah", pos(http.HandlerFunc(opnameH.Form)))
+	mux.Handle("POST /opname", pos(http.HandlerFunc(opnameH.Simpan)))
+	mux.Handle("GET /opname/{id}", pos(http.HandlerFunc(opnameH.Detail)))
 	mux.Handle("GET /laporan/stok", pos(preview.Page("laporan/stok.html", "Laporan Stok")))
 	mux.Handle("GET /laporan/kedaluwarsa", pos(preview.Page("laporan/kedaluwarsa.html", "Laporan Kedaluwarsa")))
 	mux.Handle("GET /laporan/laba", admin(preview.Page("laporan/laba.html", "Laporan Laba Kotor")))
