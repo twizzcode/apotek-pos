@@ -1,0 +1,10 @@
+{{define "content"}}
+<div class="page-head"><div><h1>Detail Laba {{.Data.Kode}}</h1><p class="muted">{{tanggal .Data.Tanggal}} · {{.Data.Kasir}}</p></div><div class="actions"><a class="btn" href="/laporan/laba">Laporan laba</a> <a class="btn" href="/penjualan/{{.Data.ID}}">Transaksi asal</a> <button class="btn" type="button" data-print>Cetak</button></div></div>
+<section class="cards compact"><article class="card"><span>Omzet bersih</span><strong>{{rupiahDesimal .Data.OmzetBersih}}</strong></article><article class="card"><span>HPP bersih</span><strong>{{rupiahDesimal .Data.HPP}}</strong></article><article class="card"><span>Laba kotor</span><strong>{{rupiahDesimal .Data.Laba}}</strong></article><article class="card"><span>Margin</span><strong>{{.Data.Margin}}%</strong></article></section>
+<section class="panel table-wrap"><h2>Ringkasan per item</h2><table><thead><tr><th>Obat</th><th>Omzet</th><th>Refund</th><th>HPP Awal</th><th>HPP Bersih</th><th>Laba Kotor</th></tr></thead><tbody>
+{{$item := 0}}{{range .Data.Batch}}{{if ne .ItemID $item}}{{$item = .ItemID}}<tr><td>{{.Obat}} <span class="muted">#{{.ItemID}}</span></td><td>{{rupiahDesimal .OmzetItem}}</td><td>{{rupiahDesimal .RefundItem}}</td><td>{{rupiahDesimal .HPPItem}}</td><td>{{rupiahDesimal .HPPItemBersih}}</td><td>{{rupiahDesimal .LabaItem}}</td></tr>{{end}}{{end}}
+</tbody></table></section>
+<section class="panel table-wrap"><h2>Alokasi per batch</h2><table><thead><tr><th>Item</th><th>Batch</th><th>Terjual</th><th>Retur</th><th>HPP Dasar</th><th>HPP Awal</th><th>HPP Bersih</th><th>Refund</th></tr></thead><tbody>
+{{range .Data.Batch}}<tr><td>{{.Obat}} <span class="muted">#{{.ItemID}}</span></td><td>{{.Batch}}</td><td>{{.Qty}} {{.Satuan}}</td><td>{{.QtyRetur}} {{.Satuan}}</td><td>{{rupiahDesimal .HPPDasar}}</td><td>{{rupiahDesimal .HPP}}</td><td>{{rupiahDesimal .HPPBersih}}</td><td>{{rupiahDesimal .Refund}}</td></tr>{{end}}
+</tbody></table></section>
+{{end}}

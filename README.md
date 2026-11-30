@@ -50,12 +50,20 @@ Stok selalu disimpan sebagai satuan dasar. Contoh: satu box paracetamol berisi 1
 - Harga jual dan HPP disalin saat transaksi agar perubahan harga tidak mengubah riwayat.
 - Retur kondisi baik kembali ke batch asal; kondisi rusak tidak menambah stok.
 - Stock opname mencatat stok sistem, stok fisik, selisih, dan alasan per batch.
-- Daftar mendekati kedaluwarsa menampilkan batch dengan sisa waktu maksimal 90 hari.
+- Laporan kedaluwarsa menampilkan batch stok positif yang sudah kedaluwarsa atau punya sisa waktu maksimal 90 hari.
+- Laporan laba khusus admin. Filter mengikuti tanggal penjualan; semua retur atas transaksi terpilih mengurangi omzet dan HPP sesuai alokasi batch asal.
 
 ## Pengujian
 
 ```bash
 go test ./...
+```
+
+Untuk uji query laporan, muat `db/schema.sql` dan `db/seed.sql` ke database MySQL **uji terpisah**. Tes menulis transaksi contoh; jangan gunakan database kerja. Jalankan:
+
+```bash
+LAPORAN_TEST_DSN='user:password@tcp(127.0.0.1:3308)/apotek_test?parseTime=true' \
+  go test -count=1 -run '^TestLaporanMySQL$' ./internal/repository
 ```
 
 Pedoman utama seluruh anggota: [`docs/PANDUAN-PROJECT.md`](docs/PANDUAN-PROJECT.md).

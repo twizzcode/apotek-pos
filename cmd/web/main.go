@@ -35,7 +35,8 @@ func main() {
 	users := &handler.UserHandler{Svc: userSvc, View: view}
 	pbfSvc := &service.PBFService{Repo: &repository.PBFRepository{DB: db}}
 	pbfs := &handler.PBFHandler{Svc: pbfSvc, View: view}
-	preview := &handler.PreviewHandler{View: view}
+	riwayatRepo := &repository.RiwayatRepo{DB: db}
+	laporanH := &handler.LaporanHandler{Repo: &repository.LaporanRepo{DB: db}, Kasir: riwayatRepo, View: view}
 	obatRepo := &repository.ObatRepo{DB: db}
 	obatSvc := &service.ObatService{Repo: obatRepo}
 	obatHandler := &handler.ObatHandler{Svc: obatSvc, View: view}
@@ -60,7 +61,7 @@ func main() {
 	}
 
 	riwayatH := &handler.RiwayatHandler{
-		Svc:  &service.RiwayatService{Repo: &repository.RiwayatRepo{DB: db}},
+		Svc:  &service.RiwayatService{Repo: riwayatRepo},
 		View: view,
 	}
 
@@ -110,9 +111,10 @@ func main() {
 	mux.Handle("GET /opname/tambah", pos(http.HandlerFunc(opnameH.Form)))
 	mux.Handle("POST /opname", pos(http.HandlerFunc(opnameH.Simpan)))
 	mux.Handle("GET /opname/{id}", pos(http.HandlerFunc(opnameH.Detail)))
-	mux.Handle("GET /laporan/stok", pos(preview.Page("laporan/stok.html", "Laporan Stok")))
-	mux.Handle("GET /laporan/kedaluwarsa", pos(preview.Page("laporan/kedaluwarsa.html", "Laporan Kedaluwarsa")))
-	mux.Handle("GET /laporan/laba", admin(preview.Page("laporan/laba.html", "Laporan Laba Kotor")))
+	mux.Handle("GET /laporan/stok", pos(http.HandlerFunc(laporanH.Stok)))
+	mux.Handle("GET /laporan/kedaluwarsa", pos(http.HandlerFunc(laporanH.Kedaluwarsa)))
+	mux.Handle("GET /laporan/laba", admin(http.HandlerFunc(laporanH.Laba)))
+	mux.Handle("GET /laporan/laba/{id}", admin(http.HandlerFunc(laporanH.DetailLaba)))
 
 	root := middleware.Logging(middleware.SecurityHeaders(auth.LoadUser(mux)))
 	srv := &http.Server{
