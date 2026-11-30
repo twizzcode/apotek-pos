@@ -6,27 +6,23 @@
     </div>
     <a class="btn btn-primary" href="/kasir">Buka Kasir</a>
 </div>
-<form class="filter-bar">
-    <label>Dari<input type="date" /></label
-    ><label>Sampai<input type="date" /></label
-    ><label
-        >Kasir<select>
-            <option>Semua kasir</option>
-            <option>Administrator</option>
-            <option>Apoteker</option>
-        </select></label
-    ><label class="grow"
-        >Kode transaksi<input type="search" placeholder="PJL-..." /></label
-    ><button class="btn" type="button">Terapkan</button>
+<form class="filter-bar" method="get" action="/penjualan">
+    <label>Dari<input type="date" name="dari" value="{{.Data.Filter.Dari}}" /></label>
+    <label>Sampai<input type="date" name="sampai" value="{{.Data.Filter.Sampai}}" /></label>
+    <label>Kasir<select name="kasir">
+            <option value="">Semua kasir</option>
+            {{range .Data.Kasir}}
+            <option value="{{.ID}}" {{if eq .ID $.Data.Filter.KasirID}}selected{{end}}>{{.Nama}}</option>
+            {{end}}
+        </select></label>
+    <label class="grow">Kode transaksi<input type="search" name="kode" value="{{.Data.Filter.Kode}}"
+            placeholder="PJ..." /></label>
+    <button class="btn" type="submit">Terapkan</button>
 </form>
 <section class="cards compact">
-    <article class="card"><span>Transaksi</span><strong>18</strong></article>
-    <article class="card">
-        <span>Omzet</span><strong>Rp1.284.000</strong>
-    </article>
-    <article class="card">
-        <span>Rata-rata</span><strong>Rp71.333</strong>
-    </article>
+    <article class="card"><span>Transaksi</span><strong>{{len .Data.Transaksi}}</strong></article>
+    <article class="card"><span>Omzet</span><strong>{{rupiah .Data.Omzet}}</strong></article>
+    <article class="card"><span>Rata-rata</span><strong>{{rupiah .Data.RataRata}}</strong></article>
 </section>
 <section class="panel table-wrap">
     <table>
@@ -43,26 +39,22 @@
             </tr>
         </thead>
         <tbody>
+            {{range .Data.Transaksi}}
             <tr>
-                <td><strong>PJL-261121-0018</strong></td>
-                <td>21 Nov 2026, 14:25</td>
-                <td>Apoteker</td>
-                <td>3</td>
-                <td>Rp58.000</td>
-                <td>Rp100.000</td>
-                <td>Rp42.000</td>
-                <td><a class="btn btn-small" href="/penjualan/1">Detail</a></td>
+                <td><strong>{{.Kode}}</strong></td>
+                <td>{{.Tanggal.Format "02 Jan 2006, 15:04"}}</td>
+                <td>{{.Kasir}}</td>
+                <td>{{.JumlahItem}}</td>
+                <td>{{rupiah .Total}}</td>
+                <td>{{rupiah .Bayar}}</td>
+                <td>{{rupiah .Kembali}}</td>
+                <td><a class="btn btn-small" href="/penjualan/{{.ID}}">Detail</a></td>
             </tr>
+            {{else}}
             <tr>
-                <td><strong>PJL-261121-0017</strong></td>
-                <td>21 Nov 2026, 14:18</td>
-                <td>Administrator</td>
-                <td>2</td>
-                <td>Rp27.000</td>
-                <td>Rp30.000</td>
-                <td>Rp3.000</td>
-                <td><a class="btn btn-small" href="/penjualan/2">Detail</a></td>
+                <td colspan="8">Belum ada transaksi.</td>
             </tr>
+            {{end}}
         </tbody>
     </table>
 </section>
