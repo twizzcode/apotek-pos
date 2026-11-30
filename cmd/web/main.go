@@ -35,8 +35,11 @@ func main() {
 	users := &handler.UserHandler{Svc: userSvc, View: view}
 	pbfSvc := &service.PBFService{Repo: &repository.PBFRepository{DB: db}}
 	pbfs := &handler.PBFHandler{Svc: pbfSvc, View: view}
+<<<<<<< HEAD
+=======
 	riwayatRepo := &repository.RiwayatRepo{DB: db}
 	laporanH := &handler.LaporanHandler{Repo: &repository.LaporanRepo{DB: db}, Kasir: riwayatRepo, View: view}
+>>>>>>> origin/main
 	obatRepo := &repository.ObatRepo{DB: db}
 	obatSvc := &service.ObatService{Repo: obatRepo}
 	obatHandler := &handler.ObatHandler{Svc: obatSvc, View: view}
@@ -62,6 +65,10 @@ func main() {
 
 	riwayatH := &handler.RiwayatHandler{
 		Svc:  &service.RiwayatService{Repo: riwayatRepo},
+		View: view,
+	}
+	laporanH := &handler.LaporanHandler{
+		Svc:  &service.LaporanService{Repo: &repository.LaporanRepository{DB: db}},
 		View: view,
 	}
 
@@ -117,8 +124,11 @@ func main() {
 	mux.Handle("GET /laporan/stok", pos(http.HandlerFunc(laporanH.Stok)))
 	mux.Handle("GET /laporan/kedaluwarsa", pos(http.HandlerFunc(laporanH.Kedaluwarsa)))
 	mux.Handle("GET /laporan/laba", admin(http.HandlerFunc(laporanH.Laba)))
+<<<<<<< HEAD
+=======
 	mux.Handle("GET /laporan/laba/{id}", admin(http.HandlerFunc(laporanH.DetailLaba)))
 
+>>>>>>> origin/main
 	root := middleware.Logging(middleware.SecurityHeaders(auth.LoadUser(mux)))
 	srv := &http.Server{
 		Addr: cfg.Addr, Handler: root, ReadHeaderTimeout: 5 * time.Second,

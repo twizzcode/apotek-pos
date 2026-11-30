@@ -1,4 +1,16 @@
 {{define "content"}}
+<<<<<<< HEAD
+<div class="page-head"><div><h1>Laporan Kedaluwarsa</h1><p class="muted">Batch yang perlu segera ditindaklanjuti</p></div><button class="btn" type="button" data-print>Cetak</button></div><div class="report-tabs"><a href="/laporan/stok">Stok Batch</a><a class="active" href="/laporan/kedaluwarsa">Kedaluwarsa</a>{{if eq .User.Role "admin"}}<a href="/laporan/laba">Laba Kotor</a>{{end}}</div>
+{{with .Data}}
+{{if .Error}}<p class="text-danger">{{.Error}}</p>{{end}}
+<section class="cards compact"><article class="card danger"><span>Sudah kedaluwarsa</span><strong>{{.JumlahKedaluwarsa}} batch</strong></article><article class="card warning"><span>Blokir jual ≤ 30 hari</span><strong>{{.JumlahBlokir}} batch</strong></article><article class="card"><span>Peringatan 31–90 hari</span><strong>{{.JumlahPeringatan}} batch</strong></article></section>
+<form class="filter-bar" method="get" action="/laporan/kedaluwarsa"><label>Kategori<select name="kategori"><option value="semua" {{if eq .Kategori "semua"}}selected{{end}}>Semua ≤ 90 hari</option><option value="kedaluwarsa" {{if eq .Kategori "kedaluwarsa"}}selected{{end}}>Sudah kedaluwarsa</option><option value="blokir" {{if eq .Kategori "blokir"}}selected{{end}}>Blokir jual</option><option value="peringatan" {{if eq .Kategori "peringatan"}}selected{{end}}>Peringatan</option></select></label><label class="grow">Obat / batch<input type="search" name="cari" value="{{.Cari}}" placeholder="Cari..."></label><button class="btn" type="submit">Terapkan</button></form>
+<section class="panel table-wrap"><table><thead><tr><th>Kategori</th><th>Obat</th><th>Batch</th><th>ED</th><th>Sisa Hari</th><th>Stok</th><th>Nilai Stok</th></tr></thead><tbody>
+{{range .Rows}}<tr><td><span class="{{.KategoriClass}}">{{.Kategori}}</span></td><td>{{.Obat}}</td><td>{{.Batch}}</td><td>{{.ED}}</td><td class="{{.SisaClass}}">{{.Sisa}}</td><td>{{.Stok}}</td><td>{{.Nilai}}</td></tr>
+{{else}}<tr><td colspan="7" class="muted">Tidak ada batch pada kategori ini.</td></tr>{{end}}
+</tbody></table></section>
+{{end}}
+=======
 <div class="page-head"><div><h1>Laporan Kedaluwarsa</h1><p class="muted">Batch stok positif yang sudah kedaluwarsa atau berjarak paling lama 90 hari dari ED</p></div><button class="btn" type="button" data-print>Cetak</button></div>
 <div class="report-tabs"><a href="/laporan/stok">Stok Batch</a><a class="active" href="/laporan/kedaluwarsa">Kedaluwarsa</a>{{if eq .User.Role "admin"}}<a href="/laporan/laba">Laba Kotor</a>{{end}}</div>
 <section class="cards compact"><article class="card danger"><span>Sudah kedaluwarsa</span><strong>{{.Data.Kedaluwarsa}} batch</strong></article><article class="card warning"><span>Blokir jual 0–30 hari</span><strong>{{.Data.Blokir}} batch</strong></article><article class="card"><span>Peringatan 31–90 hari</span><strong>{{.Data.Peringatan}} batch</strong></article></section>
@@ -9,4 +21,5 @@
 {{range .Data.Batch}}<tr><td>{{if eq .Kategori "kedaluwarsa"}}<span class="badge badge-danger">Kedaluwarsa</span>{{else if eq .Kategori "blokir"}}<span class="badge badge-warning">Blokir jual</span>{{else}}<span class="badge badge-info">Peringatan</span>{{end}}</td><td>{{.Obat}}</td><td>{{.Batch}}</td><td>{{tanggal .ED}}</td><td>{{.SisaHari}}</td><td>{{.Stok}} {{.Satuan}}</td><td>{{rupiahDesimal .Nilai}}</td></tr>
 {{else}}<tr><td colspan="7">Tidak ada batch yang cocok.</td></tr>{{end}}
 </tbody></table></section>
+>>>>>>> origin/main
 {{end}}

@@ -1,6 +1,17 @@
 {{define "content"}}
 <div class="page-head"><div><h1>Laporan Stok Per Batch</h1><p class="muted">Posisi stok dan nilai persediaan berdasarkan HPP batch</p></div><button class="btn" type="button" data-print>Cetak</button></div>
 <div class="report-tabs"><a class="active" href="/laporan/stok">Stok Batch</a><a href="/laporan/kedaluwarsa">Kedaluwarsa</a>{{if eq .User.Role "admin"}}<a href="/laporan/laba">Laba Kotor</a>{{end}}</div>
+<<<<<<< HEAD
+{{with .Data}}
+{{if .Error}}<p class="text-danger">{{.Error}}</p>{{end}}
+<form class="filter-bar" method="get" action="/laporan/stok"><label class="grow">Obat / batch<input type="search" name="cari" value="{{.Cari}}" placeholder="Nama obat atau batch..."></label><label>Status stok<select name="status"><option value="tersedia" {{if eq .Status "tersedia"}}selected{{end}}>Stok tersedia</option><option value="semua" {{if eq .Status "semua"}}selected{{end}}>Semua</option><option value="kosong" {{if eq .Status "kosong"}}selected{{end}}>Stok kosong</option></select></label><label>ED sampai<input type="date" name="ed_sampai" value="{{.EDSampai}}"></label><button class="btn" type="submit">Terapkan</button></form>
+<section class="cards compact"><article class="card"><span>Total batch</span><strong>{{.TotalBatch}}</strong></article><article class="card"><span>Total unit dasar</span><strong>{{.TotalUnit}}</strong></article><article class="card"><span>Nilai persediaan</span><strong>{{.TotalNilai}}</strong></article></section>
+<section class="panel table-wrap"><table><thead><tr><th>Obat</th><th>Batch</th><th>ED</th><th>Stok Dasar</th><th>HPP Dasar</th><th>Nilai Stok</th><th>Status</th></tr></thead><tbody>
+{{range .Rows}}<tr><td>{{.Obat}}</td><td>{{.Batch}}</td><td>{{.ED}}</td><td>{{.Stok}}</td><td>{{.HPP}}</td><td>{{.Nilai}}</td><td><span class="{{.StatusClass}}">{{.Status}}</span></td></tr>
+{{else}}<tr><td colspan="7" class="muted">Tidak ada data.</td></tr>{{end}}
+</tbody></table></section>
+{{end}}
+=======
 <form class="filter-bar" method="get">
 <label class="grow">Obat<input type="search" name="q" value="{{.Data.Obat}}" placeholder="Nama obat..."></label>
 <label>Status stok<select name="status"><option value="tersedia" {{if eq .Data.Status "tersedia"}}selected{{end}}>Stok tersedia</option><option value="semua" {{if eq .Data.Status "semua"}}selected{{end}}>Semua</option><option value="kosong" {{if eq .Data.Status "kosong"}}selected{{end}}>Stok kosong</option></select></label>
@@ -11,4 +22,5 @@
 {{range .Data.Batch}}<tr><td>{{.Obat}}</td><td>{{.Batch}}</td><td>{{tanggal .ED}}</td><td>{{.Stok}} {{.Satuan}}</td><td>{{rupiahDesimal .HPP}}</td><td>{{rupiahDesimal .Nilai}}</td><td>{{if eq .Stok 0}}Kosong{{else if eq .Kategori "kedaluwarsa"}}Kedaluwarsa{{else if eq .Kategori "blokir"}}Blokir jual{{else if eq .Kategori "peringatan"}}Peringatan ED{{else}}Layak jual{{end}}</td></tr>
 {{else}}<tr><td colspan="7">Tidak ada batch yang cocok.</td></tr>{{end}}
 </tbody></table></section>
+>>>>>>> origin/main
 {{end}}

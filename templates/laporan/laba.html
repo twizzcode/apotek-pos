@@ -1,4 +1,16 @@
 {{define "content"}}
+<<<<<<< HEAD
+<div class="page-head"><div><h1>Laporan Laba Kotor</h1><p class="muted">Harga jual dikurangi HPP batch yang benar-benar terjual</p></div><button class="btn" type="button" data-print>Cetak</button></div><div class="report-tabs"><a href="/laporan/stok">Stok Batch</a><a href="/laporan/kedaluwarsa">Kedaluwarsa</a><a class="active" href="/laporan/laba">Laba Kotor</a></div>
+{{with .Data}}
+{{if .Error}}<p class="text-danger">{{.Error}}</p>{{end}}
+<form class="filter-bar" method="get" action="/laporan/laba"><label>Dari<input type="date" name="dari" value="{{.Dari}}"></label><label>Sampai<input type="date" name="sampai" value="{{.Sampai}}"></label><label>Kasir<select name="kasir"><option value="0">Semua kasir</option>{{range .Kasir}}<option value="{{.ID}}" {{if .Selected}}selected{{end}}>{{.Nama}}</option>{{end}}</select></label><button class="btn" type="submit">Terapkan</button></form>
+<section class="cards compact"><article class="card"><span>Omzet bersih</span><strong>{{.OmzetBersih}}</strong></article><article class="card"><span>HPP</span><strong>{{.HPP}}</strong></article><article class="card"><span>Laba kotor</span><strong class="text-success">{{.Laba}}</strong></article><article class="card"><span>Margin</span><strong>{{.Margin}}</strong></article></section>
+<section class="panel table-wrap"><table><thead><tr><th>Transaksi</th><th>Tanggal</th><th>Kasir</th><th>Omzet</th><th>Retur</th><th>HPP Bersih</th><th>Laba Kotor</th><th>Margin</th><th>Aksi</th></tr></thead><tbody>
+{{range .Rows}}<tr><td>{{.Kode}}</td><td>{{.Tanggal}}</td><td>{{.Kasir}}</td><td>{{.Omzet}}</td><td>{{.Retur}}</td><td>{{.HPP}}</td><td class="text-success">{{.Laba}}</td><td>{{.Margin}}</td><td><a class="btn btn-small" href="/penjualan/{{.ID}}">Detail</a></td></tr>
+{{else}}<tr><td colspan="9" class="muted">Tidak ada transaksi pada rentang ini.</td></tr>{{end}}
+</tbody></table></section>
+{{end}}
+=======
 <div class="page-head"><div><h1>Laporan Laba Kotor</h1><p class="muted">Difilter berdasarkan tanggal penjualan. Semua retur terkait ikut dihitung.</p></div><button class="btn" type="button" data-print>Cetak</button></div>
 <div class="report-tabs"><a href="/laporan/stok">Stok Batch</a><a href="/laporan/kedaluwarsa">Kedaluwarsa</a><a class="active" href="/laporan/laba">Laba Kotor</a></div>
 <form class="filter-bar" method="get"><label>Dari<input type="date" name="dari" value="{{.Data.Filter.Dari}}"></label><label>Sampai<input type="date" name="sampai" value="{{.Data.Filter.Sampai}}"></label><label>Kasir<select name="kasir"><option value="">Semua kasir</option>{{range .Data.Kasir}}<option value="{{.ID}}" {{if eq .ID $.Data.Filter.KasirID}}selected{{end}}>{{.Nama}}</option>{{end}}</select></label><button class="btn">Terapkan</button></form>
@@ -7,4 +19,5 @@
 {{range .Data.Transaksi}}<tr><td>{{.Kode}}</td><td>{{tanggal .Tanggal}}</td><td>{{.Kasir}}</td><td>{{rupiahDesimal .Omzet}}</td><td>{{rupiahDesimal .Refund}}</td><td>{{rupiahDesimal .HPP}}</td><td>{{rupiahDesimal .Laba}}</td><td>{{.Margin}}%</td><td><a class="btn btn-small" href="/laporan/laba/{{.ID}}">Detail</a></td></tr>
 {{else}}<tr><td colspan="9">Tidak ada transaksi yang cocok.</td></tr>{{end}}
 </tbody></table></section>
+>>>>>>> origin/main
 {{end}}
