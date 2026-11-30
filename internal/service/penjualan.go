@@ -11,8 +11,13 @@ type KatalogKasir interface {
 	Katalog(ctx context.Context, pencarian string) ([]model.Obat, error)
 }
 
+type CheckoutRepo interface {
+	Checkout(ctx context.Context, userID int64, items []model.ItemKeranjang, bayar int64) (int64, error)
+}
+
 type PenjualanService struct {
 	Obat KatalogKasir
+	Repo CheckoutRepo
 }
 
 // KeranjangError adalah kesalahan input yang boleh ditampilkan ke kasir.
@@ -79,4 +84,9 @@ func (s *PenjualanService) Hitung(ctx context.Context, items []model.ItemKeranja
 	}
 
 	return hasil, nil
+}
+
+// Bayar memproses checkout.
+func (s *PenjualanService) Bayar(ctx context.Context, userID int64, items []model.ItemKeranjang, bayar int64) (int64, error) {
+	return s.Repo.Checkout(ctx, userID, items, bayar)
 }
