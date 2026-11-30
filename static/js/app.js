@@ -84,6 +84,24 @@ document.addEventListener("click", event => {
 
 document.querySelector("[data-payment]")?.addEventListener("input", updateChange);
 
+document.querySelector("[data-checkout]")?.addEventListener("click", async event => {
+  const tombol = event.currentTarget;
+  tombol.disabled = true;
+  try {
+    await antrean;
+    const Bayar = Number(document.querySelector("[data-payment]").value);
+    const res = await fetch("/kasir/bayar", { method: "POST", body: JSON.stringify({ Items: cart, Bayar }) });
+    if (!res.ok) return alert(await res.text());
+    sessionStorage.removeItem(kunci);
+    alert("Transaksi berhasil");
+    location.reload();
+  } catch {
+    alert("Koneksi gagal. Cek riwayat transaksi sebelum mencoba lagi.");
+  } finally {
+    tombol.disabled = false;
+  }
+});
+
 // Pulihkan keranjang setelah cari obat atau refresh.
 if (cartList) {
   cart = JSON.parse(sessionStorage.getItem(kunci) || "[]");
