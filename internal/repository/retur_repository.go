@@ -71,7 +71,7 @@ func (r *ReturRepository) ByID(ctx context.Context, id int64) (model.Retur, []mo
 	}
 
 	rows, err := r.DB.QueryContext(ctx,
-		`SELECT ri.id, o.nama, s.nama, b.no_batch, ri.qty_dasar, ri.kondisi, ri.kembali_ke_stok, ri.nilai_refund
+		`SELECT ri.id, ri.nama_obat, s.nama, b.no_batch, ri.qty_dasar, ri.kondisi, ri.kembali_ke_stok, ri.nilai_refund
 		 FROM retur_item ri
 		 JOIN penjualan_item_batch pib ON pib.id = ri.penjualan_item_batch_id
 		 JOIN penjualan_item pi ON pi.id = pib.penjualan_item_id
@@ -146,10 +146,11 @@ func (r *ReturRepository) CariPenjualan(ctx context.Context, kode string) (model
 }
 
 type returHitung struct {
-	item    model.ReturItemInput
-	batchID int64
-	restock bool
-	refund  int64
+	item     model.ReturItemInput
+	batchID  int64
+	namaObat string
+	restock  bool
+	refund   int64
 }
 
 func (r *ReturRepository) Buat(ctx context.Context, in model.ReturInput) (int64, error) {
@@ -209,11 +210,11 @@ func (r *ReturRepository) Buat(ctx context.Context, in model.ReturInput) (int64,
 		}
 
 		h := returHitung{
-			item:    it,
-			batchID: batchID,
-			restock: model.BolehRestock(it.Kondisi, expired, hariIni),
+			item:     it,
+			batchID:  batchID,
+			namaObat: namaObat,
+			restock:  model.BolehRestock(it.Kondisi, expired, hariIni),
 		}
-
 		if it.Kondisi == model.KondisiBaik {
 			h.refund = model.HitungRefund(subtotal, qtyItem, it.Qty)
 		}
@@ -241,9 +242,9 @@ func (r *ReturRepository) Buat(ctx context.Context, in model.ReturInput) (int64,
 
 	for _, h := range hasil {
 		if _, err := tx.ExecContext(ctx,
-			`INSERT INTO retur_item (retur_id, penjualan_item_batch_id, qty_dasar, kondisi, kembali_ke_stok, nilai_refund)
-			 VALUES (?, ?, ?, ?, ?, ?)`,
-			returID, h.item.PIBID, h.item.Qty, h.item.Kondisi, h.restock, h.refund); err != nil {
+			`INSERT INTO retur_item (retur_id, penjualan_item_batch_id, nama_obat, qty_dasar, kondisi, kembali_ke_stok, nilai_refund)
+			 VALUES (?, ?, ?, ?, ?, ?, ?)`,
+			returID, h.item.PIBID, h.namaObat, h.item.Qty, h.item.Kondisi, h.restock, h.refund); err != nil {
 			return 0, fmt.Errorf("simpan item retur: %w", err)
 		}
 		if h.restock {
