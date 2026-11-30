@@ -59,6 +59,11 @@ func main() {
 		View: view,
 	}
 
+	riwayatH := &handler.RiwayatHandler{
+		Svc:  &service.RiwayatService{Repo: &repository.RiwayatRepo{DB: db}},
+		View: view,
+	}
+
 	mux := http.NewServeMux()
 	mux.Handle("GET /static/", http.StripPrefix("/static/", http.FileServer(http.Dir("static"))))
 	mux.HandleFunc("GET /login", authHandler.FormLogin)
@@ -94,9 +99,9 @@ func main() {
 	mux.Handle("GET /kasir", pos(http.HandlerFunc(kasirH.Kasir)))
 	mux.Handle("POST /kasir/hitung", pos(http.HandlerFunc(kasirH.Hitung)))
 	mux.Handle("POST /kasir/bayar", pos(http.HandlerFunc(kasirH.Bayar)))
-	mux.Handle("GET /penjualan", pos(preview.Page("penjualan/list.html", "Riwayat Penjualan")))
-	mux.Handle("GET /penjualan/{id}", pos(preview.Page("penjualan/detail.html", "Detail Penjualan")))
-	mux.Handle("GET /penjualan/{id}/struk", pos(preview.Page("penjualan/struk.html", "Struk Penjualan")))
+	mux.Handle("GET /penjualan", pos(http.HandlerFunc(riwayatH.Daftar)))
+	mux.Handle("GET /penjualan/{id}", pos(http.HandlerFunc(riwayatH.Detail)))
+	mux.Handle("GET /penjualan/{id}/struk", pos(http.HandlerFunc(riwayatH.Struk)))
 	mux.Handle("GET /retur", pos(http.HandlerFunc(returH.Daftar)))
 	mux.Handle("GET /retur/tambah", pos(http.HandlerFunc(returH.Form)))
 	mux.Handle("POST /retur", pos(http.HandlerFunc(returH.Simpan)))

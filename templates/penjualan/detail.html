@@ -1,12 +1,12 @@
 {{define "content"}}
 <div class="page-head">
     <div>
-        <h1>PJL-261121-0018</h1>
-        <p class="muted">21 Nov 2026, 14:25 · Apoteker</p>
+        <h1>{{.Data.Kode}}</h1>
+        <p class="muted">{{.Data.Tanggal.Format "02 Jan 2006, 15:04"}} · {{.Data.Kasir}}</p>
     </div>
     <div class="actions">
-        <a class="btn" href="/penjualan">Kembali</a
-        ><a class="btn btn-primary" href="/penjualan/1/struk">Cetak Struk</a>
+        <a class="btn" href="/penjualan">Kembali</a>
+        <a class="btn btn-primary" href="/penjualan/{{.Data.ID}}/struk">Cetak Struk</a>
     </div>
 </div>
 <section class="panel table-wrap">
@@ -22,58 +22,41 @@
             </tr>
         </thead>
         <tbody>
+            {{range $item := .Data.Items}}
             <tr>
-                <td>Paracetamol 500 mg</td>
-                <td>Strip</td>
-                <td>2</td>
-                <td>Rp9.000</td>
+                <td>{{$item.Obat}}</td>
+                <td>{{$item.Satuan}}</td>
+                <td>{{$item.Qty}}</td>
+                <td>{{rupiah $item.Harga}}</td>
                 <td>
-                    <span class="chip">PCT-2402 · 15 tablet</span>
-                    <span class="chip">PCT-2403 · 5 tablet</span>
+                    {{range $item.Batch}}
+                    <span class="chip">{{.NoBatch}} · {{.QtyDasar}} {{$item.SatuanDasar}}</span>
+                    {{end}}
                 </td>
-                <td>Rp18.000</td>
+                <td>{{rupiah $item.Subtotal}}</td>
             </tr>
-            <tr>
-                <td>OBH Sirup 100 ml</td>
-                <td>Botol</td>
-                <td>1</td>
-                <td>Rp18.000</td>
-                <td><span class="chip">OBH-771 · 1 botol</span></td>
-                <td>Rp18.000</td>
-            </tr>
-            <tr>
-                <td>Salep Antijamur 10 g</td>
-                <td>Tube</td>
-                <td>1</td>
-                <td>Rp22.000</td>
-                <td><span class="chip">SLP-210 · 1 tube</span></td>
-                <td>Rp22.000</td>
-            </tr>
+            {{end}}
         </tbody>
     </table>
 </section>
 <div class="detail-grid">
     <section class="panel">
         <h2>Catatan Alokasi</h2>
-        <p>
-            Paracetamol diambil dari dua batch karena batch terdekat hanya
-            tersisa 15 tablet. Sistem melanjutkan 5 tablet dari batch
-            berikutnya.
-        </p>
+        <p>Batch dipilih otomatis dari tanggal kedaluwarsa terdekat (FEFO).</p>
     </section>
     <section class="panel">
         <dl class="summary">
             <div>
                 <dt>Total</dt>
-                <dd>Rp58.000</dd>
+                <dd>{{rupiah .Data.Total}}</dd>
             </div>
             <div>
                 <dt>Bayar</dt>
-                <dd>Rp100.000</dd>
+                <dd>{{rupiah .Data.Bayar}}</dd>
             </div>
             <div>
                 <dt>Kembali</dt>
-                <dd>Rp42.000</dd>
+                <dd>{{rupiah .Data.Kembali}}</dd>
             </div>
         </dl>
     </section>
