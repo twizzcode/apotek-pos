@@ -64,6 +64,11 @@ func (r *UserRepo) SetAktif(ctx context.Context, id int64, aktif bool) error {
 	return r.ubah(ctx, "UPDATE users SET aktif = ? WHERE id = ?", aktif, id)
 }
 
+func (r *UserRepo) SetRole(ctx context.Context, id int64, role string) error {
+	_, err := r.DB.ExecContext(ctx, "UPDATE users SET role = ? WHERE id = ?", role, id)
+	return err
+}
+
 func (r *UserRepo) SetPassword(ctx context.Context, id int64, hash string) error {
 	return r.ubah(ctx, "UPDATE users SET password_hash = ? WHERE id = ?", hash, id)
 }

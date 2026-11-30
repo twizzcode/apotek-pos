@@ -16,6 +16,10 @@
 <table><thead><tr><th>Nama</th><th>Username</th><th>Role</th><th>Status</th><th>Dibuat</th><th>Aksi</th></tr></thead><tbody>
 {{range .Data}}
 <tr><td>{{.Nama}}</td><td>{{.Username}}</td><td><span class="badge">{{.Role}}</span></td><td>{{if .Aktif}}Aktif{{else}}Nonaktif{{end}}</td><td>{{tanggal .CreatedAt}}</td><td class="actions">
+    {{if ne .Role "admin"}}<form method="post" action="/users/{{.ID}}/role">
+        <label>Role <select name="role" aria-label="Role untuk {{.Username}}"><option value="user" {{if eq .Role "user"}}selected{{end}}>User</option><option value="apoteker" {{if eq .Role "apoteker"}}selected{{end}}>Apoteker</option></select></label>
+        <button class="btn btn-small" type="submit">Simpan Role</button>
+    </form>{{end}}
     <form method="post" action="/users/{{.ID}}/status"><input type="hidden" name="aktif" value="{{if .Aktif}}0{{else}}1{{end}}"><button class="btn btn-small" type="submit">{{if .Aktif}}Nonaktifkan{{else}}Aktifkan{{end}}</button></form>
     <form method="post" action="/users/{{.ID}}/password"><input type="password" name="password" minlength="8" placeholder="Password baru" required><button class="btn btn-small" type="submit">Reset</button></form>
 </td></tr>

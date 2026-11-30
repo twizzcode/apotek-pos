@@ -31,7 +31,7 @@ func NewRenderer() *Renderer {
 		"tanggal":       func(t time.Time) string { return t.Format("02 Jan 2006") },
 	}
 	files := []string{
-		"login.html", "dashboard.html", "akses-ditolak.html", "users/list.html",
+		"login.html", "daftar.html", "dashboard.html", "akses-ditolak.html", "users/list.html",
 		"obat/list.html", "obat/form.html", "obat/detail.html", "pbf/list.html",
 		"penerimaan/list.html", "penerimaan/form.html", "penerimaan/detail.html",
 		"kasir/index.html", "penjualan/list.html", "penjualan/detail.html", "penjualan/struk.html",

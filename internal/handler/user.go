@@ -48,6 +48,20 @@ func (h *UserHandler) Status(w http.ResponseWriter, r *http.Request) {
 	http.Redirect(w, r, "/users?pesan=Status+berhasil+diubah", http.StatusSeeOther)
 }
 
+func (h *UserHandler) Role(w http.ResponseWriter, r *http.Request) {
+	id, err := strconv.ParseInt(r.PathValue("id"), 10, 64)
+	if err != nil || id <= 0 {
+		http.Error(w, "ID tidak valid", http.StatusBadRequest)
+		return
+	}
+	actor, _ := middleware.User(r)
+	if err := h.Svc.SetRole(r.Context(), id, actor.ID, r.PostFormValue("role")); err != nil {
+		h.tampilError(w, r, err)
+		return
+	}
+	http.Redirect(w, r, "/users?pesan=Role+berhasil+diubah", http.StatusSeeOther)
+}
+
 func (h *UserHandler) ResetPassword(w http.ResponseWriter, r *http.Request) {
 	id, err := strconv.ParseInt(r.PathValue("id"), 10, 64)
 	if err != nil {

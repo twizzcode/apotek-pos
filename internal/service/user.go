@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/go-sql-driver/mysql"
 	"github.com/twizzcode/apotek-pos/internal/model"
@@ -31,8 +32,17 @@ func (s *UserService) Daftar(ctx context.Context) ([]model.User, error) { return
 
 func (s *UserService) Buat(ctx context.Context, nama, username, password, role string) error {
 	nama, username = strings.TrimSpace(nama), strings.TrimSpace(username)
-	if nama == "" || username == "" || len(password) < 8 || !roleValid(role) {
-		return &ValidasiError{"Nama dan username wajib diisi, password minimal 8 karakter, role harus valid"}
+	if !utf8.ValidString(nama) || nama == "" || utf8.RuneCountInString(nama) > 100 {
+		return &ValidasiError{"Nama wajib diisi, maksimal 100 karakter"}
+	}
+	if !utf8.ValidString(username) || username == "" || utf8.RuneCountInString(username) > 50 {
+		return &ValidasiError{"Username wajib diisi, maksimal 50 karakter"}
+	}
+	if !utf8.ValidString(password) || utf8.RuneCountInString(password) < 8 || len(password) > 72 {
+		return &ValidasiError{"Password minimal 8 karakter, maksimal 72 byte"}
+	}
+	if !roleValid(role) {
+		return &ValidasiError{"Role tidak valid"}
 	}
 	hash, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
 	if err != nil {
@@ -51,6 +61,26 @@ func (s *UserService) SetAktif(ctx context.Context, id, actorID int64, aktif boo
 		return &ValidasiError{"Akun sendiri tidak bisa dinonaktifkan"}
 	}
 	return s.Repo.SetAktif(ctx, id, aktif)
+}
+
+func (s *UserService) SetRole(ctx context.Context, id, actorID int64, role string) error {
+	if id == actorID {
+		return &ValidasiError{"Role akun sendiri tidak bisa diubah"}
+	}
+	if role != "user" && role != "apoteker" {
+		return &ValidasiError{"Role hanya bisa diubah ke User atau Apoteker"}
+	}
+	u, err := s.Repo.ByID(ctx, id)
+	if errors.Is(err, model.ErrNotFound) {
+		return &ValidasiError{"Pengguna tidak ditemukan"}
+	}
+	if err != nil || u.Role == role {
+		return err
+	}
+	if u.Role == "admin" {
+		return &ValidasiError{"Role akun admin tidak bisa diubah di sini"}
+	}
+	return s.Repo.SetRole(ctx, id, role)
 }
 
 func (s *UserService) ResetPassword(ctx context.Context, id int64, password string) error {
