@@ -301,6 +301,7 @@ Perintah `make db-reset` menghapus seluruh data lokal. Jangan jalankan jika ada 
 | GET | `/laporan/stok` | Stok per batch | Admin, Apoteker | Nabila |
 | GET | `/laporan/kedaluwarsa` | Kedaluwarsa | Admin, Apoteker | Nabila |
 | GET | `/laporan/laba` | Laba kotor | Admin | Nabila |
+| GET | `/laporan/laba/{id}` | Detail laba per item dan alokasi batch | Admin | Nabila |
 
 Route POST untuk simpan, ubah, hapus, checkout, retur, dan finalisasi opname ditambahkan pemilik modul dengan pola URL yang konsisten. Aksi yang mengubah data tidak boleh memakai method GET.
 

@@ -1,5 +1,17 @@
 const rupiah = value => new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(value);
 
+function isiSatuanPenerimaan(obat) {
+  const satuan = obat.closest(".receipt-row").querySelector('[name="obat_satuan_id"]');
+  const pilihan = obat.value && document.getElementById(`receipt-units-${obat.value}`);
+  satuan.replaceChildren(new Option(pilihan ? "Pilih satuan" : "Pilih obat dulu", ""));
+  if (pilihan) satuan.append(pilihan.content.cloneNode(true));
+  satuan.disabled = !pilihan;
+}
+
+document.addEventListener("change", event => {
+  if (event.target.matches('.receipt-row [name="obat_id"]')) isiSatuanPenerimaan(event.target);
+});
+
 document.addEventListener("click", event => {
   const remove = event.target.closest(".row-remove");
   if (remove && remove.closest("[data-list]").children.length > 1) remove.closest(".repeat-row").remove();
@@ -14,6 +26,11 @@ document.addEventListener("click", event => {
       row.querySelector(".row-remove").hidden = false;
     }
     row.querySelectorAll("input").forEach(input => input.value = input.type === "number" ? "1" : "");
+    if (row.matches(".receipt-row")) {
+      const obat = row.querySelector('[name="obat_id"]');
+      obat.value = "";
+      isiSatuanPenerimaan(obat);
+    }
     list.append(row);
   }
 

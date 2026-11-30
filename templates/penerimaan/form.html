@@ -8,12 +8,13 @@
     <label>Tanggal<input type="date" name="tanggal" value="{{.Data.Tanggal}}" required></label>
 </div></section>
 <section class="panel"><div class="section-head"><div><h2>Item Barang</h2><p class="muted">Harga beli diisi per satuan penerimaan.</p></div><button class="btn" type="button" data-add-row="receipt-row">+ Item</button></div>
+{{range .Data.Obat}}<template id="receipt-units-{{.ID}}">{{range .Satuan}}<option value="{{.ID}}">{{.Nama}} ({{.Isi}})</option>{{end}}</template>{{end}}
 <div class="repeat-list" data-list="receipt-row">
 {{range .Data.Items}}
 {{$row := .}}
 <div class="repeat-row receipt-row">
     <label>Obat<select name="obat_id" required><option value="">Pilih obat</option>{{range $.Data.Obat}}<option value="{{.ID}}" {{if eq (printf "%d" .ID) $row.ObatID}}selected{{end}}>{{.Nama}}</option>{{end}}</select></label>
-    <label>Satuan<select name="obat_satuan_id" required><option value="">Pilih satuan</option>{{range $.Data.Obat}}{{ $namaObat := .Nama }}{{range .Satuan}}<option value="{{.ID}}" {{if eq (printf "%d" .ID) $row.ObatSatuanID}}selected{{end}}>{{$namaObat}} — {{.Nama}} ({{.Isi}})</option>{{end}}{{end}}</select></label>
+    <label>Satuan<select name="obat_satuan_id" required {{if not $row.ObatID}}disabled{{end}}><option value="">{{if $row.ObatID}}Pilih satuan{{else}}Pilih obat dulu{{end}}</option>{{range $.Data.Obat}}{{if eq (printf "%d" .ID) $row.ObatID}}{{range .Satuan}}<option value="{{.ID}}" {{if eq (printf "%d" .ID) $row.ObatSatuanID}}selected{{end}}>{{.Nama}} ({{.Isi}})</option>{{end}}{{end}}{{end}}</select></label>
     <label>Qty<input name="qty" type="number" min="1" value="{{$row.Qty}}" required></label>
     <label>Harga/satuan<input name="harga_beli" type="number" min="0" value="{{$row.HargaBeli}}" required></label>
     <label>No. batch<input name="no_batch" value="{{$row.NoBatch}}" maxlength="80" required></label>

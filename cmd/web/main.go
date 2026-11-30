@@ -35,6 +35,11 @@ func main() {
 	users := &handler.UserHandler{Svc: userSvc, View: view}
 	pbfSvc := &service.PBFService{Repo: &repository.PBFRepository{DB: db}}
 	pbfs := &handler.PBFHandler{Svc: pbfSvc, View: view}
+<<<<<<< HEAD
+=======
+	riwayatRepo := &repository.RiwayatRepo{DB: db}
+	laporanH := &handler.LaporanHandler{Repo: &repository.LaporanRepo{DB: db}, Kasir: riwayatRepo, View: view}
+>>>>>>> origin/main
 	obatRepo := &repository.ObatRepo{DB: db}
 	obatSvc := &service.ObatService{Repo: obatRepo}
 	obatHandler := &handler.ObatHandler{Svc: obatSvc, View: view}
@@ -59,7 +64,7 @@ func main() {
 	}
 
 	riwayatH := &handler.RiwayatHandler{
-		Svc:  &service.RiwayatService{Repo: &repository.RiwayatRepo{DB: db}},
+		Svc:  &service.RiwayatService{Repo: riwayatRepo},
 		View: view,
 	}
 	laporanH := &handler.LaporanHandler{
@@ -71,12 +76,15 @@ func main() {
 	mux.Handle("GET /static/", http.StripPrefix("/static/", http.FileServer(http.Dir("static"))))
 	mux.HandleFunc("GET /login", authHandler.FormLogin)
 	mux.HandleFunc("POST /login", authHandler.Login)
+	mux.HandleFunc("GET /daftar", authHandler.FormDaftar)
+	mux.Handle("POST /daftar", middleware.SameOrigin(http.HandlerFunc(authHandler.Daftar)))
 	mux.HandleFunc("POST /logout", authHandler.Logout)
 	mux.Handle("GET /{$}", auth.RequireRole("admin", "apoteker")(http.HandlerFunc(dashboard.Home)))
 	mux.Handle("GET /akses-ditolak", auth.RequireLogin(http.HandlerFunc(dashboard.AksesDitolak)))
 	mux.Handle("GET /users", auth.RequireRole("admin")(http.HandlerFunc(users.Daftar)))
 	mux.Handle("POST /users", auth.RequireRole("admin")(http.HandlerFunc(users.Buat)))
 	mux.Handle("POST /users/{id}/status", auth.RequireRole("admin")(http.HandlerFunc(users.Status)))
+	mux.Handle("POST /users/{id}/role", auth.RequireRole("admin")(middleware.SameOrigin(http.HandlerFunc(users.Role))))
 	mux.Handle("POST /users/{id}/password", auth.RequireRole("admin")(http.HandlerFunc(users.ResetPassword)))
 
 	pos := auth.RequireRole("admin", "apoteker")
@@ -116,6 +124,11 @@ func main() {
 	mux.Handle("GET /laporan/stok", pos(http.HandlerFunc(laporanH.Stok)))
 	mux.Handle("GET /laporan/kedaluwarsa", pos(http.HandlerFunc(laporanH.Kedaluwarsa)))
 	mux.Handle("GET /laporan/laba", admin(http.HandlerFunc(laporanH.Laba)))
+<<<<<<< HEAD
+=======
+	mux.Handle("GET /laporan/laba/{id}", admin(http.HandlerFunc(laporanH.DetailLaba)))
+
+>>>>>>> origin/main
 	root := middleware.Logging(middleware.SecurityHeaders(auth.LoadUser(mux)))
 	srv := &http.Server{
 		Addr: cfg.Addr, Handler: root, ReadHeaderTimeout: 5 * time.Second,
