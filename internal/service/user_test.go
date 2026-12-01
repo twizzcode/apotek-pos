@@ -22,6 +22,8 @@ func TestUserMenolakInputSebelumAksesDB(t *testing.T) {
 	s := &UserService{}
 	ctx := context.Background()
 	for _, err := range []error{
+		s.Buat(ctx, "Nama", "user", "1234567", "user"),
+		s.Buat(ctx, "Nama", "user", strings.Repeat("é", 7), "user"),
 		s.Buat(ctx, "Nama", "user", strings.Repeat("é", 37), "user"),
 		s.Buat(ctx, "Nama", strings.Repeat("a", 51), "password", "user"),
 		s.SetRole(ctx, 1, 1, "apoteker"),

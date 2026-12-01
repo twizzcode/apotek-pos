@@ -7,7 +7,8 @@
     <form method="post" action="/daftar" class="stack">
         <label>Nama<input name="nama" autocomplete="name" maxlength="100" value="{{with .Data}}{{.Nama}}{{end}}" required autofocus></label>
         <label>Username<input name="username" autocomplete="username" maxlength="50" value="{{with .Data}}{{.Username}}{{end}}" required></label>
-        <label>Password<input type="password" name="password" autocomplete="new-password" minlength="8" maxlength="72" required></label>
+        <label>Password<input type="password" name="password" aria-describedby="password-hint" autocomplete="new-password" minlength="8" maxlength="72" required></label>
+        <p id="password-hint" class="hint">Password minimal 8 karakter.</p>
         <label>Konfirmasi password<input type="password" name="konfirmasi_password" autocomplete="new-password" minlength="8" maxlength="72" required></label>
         <button class="btn btn-primary btn-block" type="submit">Daftar</button>
     </form>
