@@ -10,8 +10,12 @@
     <a href="/penjualan">Penjualan</a>
     <a href="/retur">Retur</a>
     <a href="/opname">Stock Opname</a>
-    <details class="nav-group"><summary>Laporan</summary><a href="/laporan/stok">Stok Batch</a><a href="/laporan/kedaluwarsa">Kedaluwarsa</a>{{if eq .User.Role "admin"}}<a href="/laporan/laba">Laba Kotor</a>{{end}}</details>
-    {{end}}
-    {{if eq .User.Role "admin"}}<a href="/users">Pengguna</a>{{end}}
+    <details class="nav-group">
+        <summary>Laporan</summary>
+        <a href="/laporan/stok">Stok Batch</a
+        ><a href="/laporan/kedaluwarsa">Kedaluwarsa</a>{{if eq .User.Role
+        "admin"}}<a href="/laporan/laba">Laba Kotor</a>{{end}}
+    </details>
+    {{end}} {{if eq .User.Role "admin"}}<a href="/users">Pengguna</a>{{end}}
 </nav>
 {{end}}

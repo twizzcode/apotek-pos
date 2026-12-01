@@ -1,12 +1,76 @@
 {{define "content"}}
-<div class="page-head"><div><h1>{{.Data.NoFaktur}}</h1><p class="muted">Diterima {{tanggal .Data.Tanggal}} dari {{.Data.PBF}}</p></div><a class="btn" href="/penerimaan">Kembali</a></div>
-{{if .Pesan}}<div class="alert alert-success">{{.Pesan}}</div>{{end}}
-<section class="panel"><dl class="summary horizontal"><div><dt>PBF</dt><dd>{{.Data.PBF}}</dd></div><div><dt>Petugas</dt><dd>{{.Data.Petugas}}</dd></div><div><dt>Jumlah item</dt><dd>{{.Data.JumlahItem}}</dd></div><div><dt>Total faktur</dt><dd>{{rupiah .Data.Total}}</dd></div></dl></section>
-<section class="panel table-wrap"><table><thead><tr><th>Obat</th><th>Satuan</th><th>Qty</th><th>Harga Beli</th><th>Batch</th><th>ED</th><th>Stok Awal Dasar</th><th>HPP Dasar</th><th>Subtotal</th></tr></thead><tbody>
-{{range .Data.Items}}
-<tr><td>{{.NamaObat}}</td><td>{{.NamaSatuan}}</td><td>{{.Qty}}</td><td>{{rupiah .HargaBeli}}</td><td>{{.NoBatch}}</td><td>{{tanggal .ExpiredAt}}</td><td>{{.StokAwalDasar}} {{.SatuanDasar}}</td><td>Rp{{.HargaBeliDasar}}</td><td>{{rupiah .Subtotal}}</td></tr>
-{{else}}
-<tr><td colspan="9" class="muted">Tidak ada item penerimaan.</td></tr>
+<div class="page-head">
+    <div>
+        <h1>{{.Data.NoFaktur}}</h1>
+        <p class="muted">
+            Diterima {{tanggal .Data.Tanggal}} dari {{.Data.PBF}}
+        </p>
+    </div>
+    <a class="btn" href="/penerimaan">Kembali</a>
+</div>
+{{if .Pesan}}
+<div class="alert alert-success">{{.Pesan}}</div>
 {{end}}
-</tbody><tfoot><tr><th colspan="8">Total</th><th>{{rupiah .Data.Total}}</th></tr></tfoot></table></section>
+<section class="panel">
+    <dl class="summary horizontal">
+        <div>
+            <dt>PBF</dt>
+            <dd>{{.Data.PBF}}</dd>
+        </div>
+        <div>
+            <dt>Petugas</dt>
+            <dd>{{.Data.Petugas}}</dd>
+        </div>
+        <div>
+            <dt>Jumlah item</dt>
+            <dd>{{.Data.JumlahItem}}</dd>
+        </div>
+        <div>
+            <dt>Total faktur</dt>
+            <dd>{{rupiah .Data.Total}}</dd>
+        </div>
+    </dl>
+</section>
+<section class="panel table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Obat</th>
+                <th>Satuan</th>
+                <th>Qty</th>
+                <th>Harga Beli</th>
+                <th>Batch</th>
+                <th>ED</th>
+                <th>Stok Awal Dasar</th>
+                <th>HPP Dasar</th>
+                <th>Subtotal</th>
+            </tr>
+        </thead>
+        <tbody>
+            {{range .Data.Items}}
+            <tr>
+                <td>{{.NamaObat}}</td>
+                <td>{{.NamaSatuan}}</td>
+                <td>{{.Qty}}</td>
+                <td>{{rupiah .HargaBeli}}</td>
+                <td>{{.NoBatch}}</td>
+                <td>{{tanggal .ExpiredAt}}</td>
+                <td>{{.StokAwalDasar}} {{.SatuanDasar}}</td>
+                <td>Rp{{.HargaBeliDasar}}</td>
+                <td>{{rupiah .Subtotal}}</td>
+            </tr>
+            {{else}}
+            <tr>
+                <td colspan="9" class="muted">Tidak ada item penerimaan.</td>
+            </tr>
+            {{end}}
+        </tbody>
+        <tfoot>
+            <tr>
+                <th colspan="8">Total</th>
+                <th>{{rupiah .Data.Total}}</th>
+            </tr>
+        </tfoot>
+    </table>
+</section>
 {{end}}

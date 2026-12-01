@@ -1,8 +1,60 @@
 {{define "content"}}
-<div class="page-head"><div><h1>{{.Data.Opname.Kode}}</h1><p class="muted">{{tanggal .Data.Opname.Tanggal}} · {{.Data.Opname.Petugas}} · Sudah final{{if .Data.Opname.Catatan}} · {{.Data.Opname.Catatan}}{{end}}</p></div><a class="btn" href="/opname">Kembali</a></div>
-<section class="cards compact"><article class="card"><span>Batch dihitung</span><strong>{{len .Data.Items}}</strong></article><article class="card"><span>Sesuai</span><strong>{{.Data.Sesuai}}</strong></article><article class="card"><span>Selisih positif</span><strong class="text-success">+{{.Data.Plus}}</strong></article><article class="card"><span>Selisih negatif</span><strong class="text-danger">−{{.Data.Minus}}</strong></article></section>
-<section class="panel table-wrap"><table><thead><tr><th>Obat</th><th>Batch</th><th>Stok Sistem</th><th>Stok Fisik</th><th>Selisih</th><th>Alasan</th></tr></thead><tbody>
-{{range .Data.Items}}<tr><td>{{.NamaObat}}</td><td>{{.NoBatch}}</td><td>{{.StokSistem}}</td><td>{{.StokFisik}}</td>{{if gt .Selisih 0}}<td class="text-success">+{{.Selisih}}</td>{{else if lt .Selisih 0}}<td class="text-danger">{{.Selisih}}</td>{{else}}<td>0</td>{{end}}<td>{{if .Alasan}}{{.Alasan}}{{else}}—{{end}}</td></tr>
-{{end}}
-</tbody></table></section>
+<div class="page-head">
+    <div>
+        <h1>{{.Data.Opname.Kode}}</h1>
+        <p class="muted">
+            {{tanggal .Data.Opname.Tanggal}} · {{.Data.Opname.Petugas}} · Sudah
+            final{{if .Data.Opname.Catatan}} · {{.Data.Opname.Catatan}}{{end}}
+        </p>
+    </div>
+    <a class="btn" href="/opname">Kembali</a>
+</div>
+<section class="cards compact">
+    <article class="card">
+        <span>Batch dihitung</span><strong>{{len .Data.Items}}</strong>
+    </article>
+    <article class="card">
+        <span>Sesuai</span><strong>{{.Data.Sesuai}}</strong>
+    </article>
+    <article class="card">
+        <span>Selisih positif</span
+        ><strong class="text-success">+{{.Data.Plus}}</strong>
+    </article>
+    <article class="card">
+        <span>Selisih negatif</span
+        ><strong class="text-danger">−{{.Data.Minus}}</strong>
+    </article>
+</section>
+<section class="panel table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Obat</th>
+                <th>Batch</th>
+                <th>Stok Sistem</th>
+                <th>Stok Fisik</th>
+                <th>Selisih</th>
+                <th>Alasan</th>
+            </tr>
+        </thead>
+        <tbody>
+            {{range .Data.Items}}
+            <tr>
+                <td>{{.NamaObat}}</td>
+                <td>{{.NoBatch}}</td>
+                <td>{{.StokSistem}}</td>
+                <td>{{.StokFisik}}</td>
+                {{if gt .Selisih 0}}
+                <td class="text-success">+{{.Selisih}}</td>
+                {{else if lt .Selisih 0}}
+                <td class="text-danger">{{.Selisih}}</td>
+                {{else}}
+                <td>0</td>
+                {{end}}
+                <td>{{if .Alasan}}{{.Alasan}}{{else}}—{{end}}</td>
+            </tr>
+            {{end}}
+        </tbody>
+    </table>
+</section>
 {{end}}

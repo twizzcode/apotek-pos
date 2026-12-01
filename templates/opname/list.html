@@ -1,8 +1,58 @@
 {{define "content"}}
-<div class="page-head"><div><h1>Stock Opname</h1><p class="muted">Riwayat pencocokan stok sistem dan fisik per batch</p></div><a class="btn btn-primary" href="/opname/tambah">+ Mulai Opname</a></div>
-<form class="filter-bar" method="get" action="/opname"><label>Dari<input type="date" name="dari" value="{{.Data.Dari}}"></label><label>Sampai<input type="date" name="sampai" value="{{.Data.Sampai}}"></label><label class="grow">Kode opname<input type="search" name="kode" value="{{.Data.Kode}}" placeholder="OPN-..."></label><button class="btn" type="submit">Terapkan</button></form>
-<section class="panel table-wrap"><table><thead><tr><th>Kode</th><th>Tanggal</th><th>Petugas</th><th>Batch Dihitung</th><th>Selisih +</th><th>Selisih −</th><th>Aksi</th></tr></thead><tbody>
-{{range .Data.Daftar}}<tr><td><strong>{{.Kode}}</strong></td><td>{{tanggal .Tanggal}}</td><td>{{.Petugas}}</td><td>{{.JumlahBatch}}</td><td class="text-success">+{{.SelisihPlus}}</td><td class="text-danger">−{{.SelisihMinus}}</td><td><a class="btn btn-small" href="/opname/{{.ID}}">Detail</a></td></tr>
-{{else}}<tr><td colspan="7" class="muted">Belum ada opname.</td></tr>{{end}}
-</tbody></table></section>
+<div class="page-head">
+    <div>
+        <h1>Stock Opname</h1>
+        <p class="muted">Riwayat pencocokan stok sistem dan fisik per batch</p>
+    </div>
+    <a class="btn btn-primary" href="/opname/tambah">+ Mulai Opname</a>
+</div>
+<form class="filter-bar" method="get" action="/opname">
+    <label>Dari<input type="date" name="dari" value="{{.Data.Dari}}" /></label
+    ><label
+        >Sampai<input
+            type="date"
+            name="sampai"
+            value="{{.Data.Sampai}}" /></label
+    ><label class="grow"
+        >Kode opname<input
+            type="search"
+            name="kode"
+            value="{{.Data.Kode}}"
+            placeholder="OPN-..." /></label
+    ><button class="btn" type="submit">Terapkan</button>
+</form>
+<section class="panel table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Kode</th>
+                <th>Tanggal</th>
+                <th>Petugas</th>
+                <th>Batch Dihitung</th>
+                <th>Selisih +</th>
+                <th>Selisih −</th>
+                <th>Aksi</th>
+            </tr>
+        </thead>
+        <tbody>
+            {{range .Data.Daftar}}
+            <tr>
+                <td><strong>{{.Kode}}</strong></td>
+                <td>{{tanggal .Tanggal}}</td>
+                <td>{{.Petugas}}</td>
+                <td>{{.JumlahBatch}}</td>
+                <td class="text-success">+{{.SelisihPlus}}</td>
+                <td class="text-danger">−{{.SelisihMinus}}</td>
+                <td>
+                    <a class="btn btn-small" href="/opname/{{.ID}}">Detail</a>
+                </td>
+            </tr>
+            {{else}}
+            <tr>
+                <td colspan="7" class="muted">Belum ada opname.</td>
+            </tr>
+            {{end}}
+        </tbody>
+    </table>
+</section>
 {{end}}

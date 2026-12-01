@@ -16,7 +16,11 @@
     <div class="receipt-lines">
         {{range .Data.Items}}
         <div>
-            <span>{{.Obat}}<br /><small>{{.Qty}} {{.Satuan}} × {{rupiah .Harga}}</small></span>
+            <span
+                >{{.Obat}}<br /><small
+                    >{{.Qty}} {{.Satuan}} × {{rupiah .Harga}}</small
+                ></span
+            >
             <b>{{rupiah .Subtotal}}</b>
         </div>
         {{end}}

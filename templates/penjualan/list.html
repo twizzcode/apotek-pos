@@ -7,22 +7,47 @@
     <a class="btn btn-primary" href="/kasir">Buka Kasir</a>
 </div>
 <form class="filter-bar" method="get" action="/penjualan">
-    <label>Dari<input type="date" name="dari" value="{{.Data.Filter.Dari}}" /></label>
-    <label>Sampai<input type="date" name="sampai" value="{{.Data.Filter.Sampai}}" /></label>
-    <label>Kasir<select name="kasir">
+    <label
+        >Dari<input type="date" name="dari" value="{{.Data.Filter.Dari}}"
+    /></label>
+    <label
+        >Sampai<input type="date" name="sampai" value="{{.Data.Filter.Sampai}}"
+    /></label>
+    <label
+        >Kasir<select name="kasir">
             <option value="">Semua kasir</option>
             {{range .Data.Kasir}}
-            <option value="{{.ID}}" {{if eq .ID $.Data.Filter.KasirID}}selected{{end}}>{{.Nama}}</option>
+            <option
+                value="{{.ID}}"
+                {{if
+                eq
+                .ID
+                $.Data.Filter.KasirID}}selected{{end}}
+            >
+                {{.Nama}}
+            </option>
             {{end}}
-        </select></label>
-    <label class="grow">Kode transaksi<input type="search" name="kode" value="{{.Data.Filter.Kode}}"
-            placeholder="PJ..." /></label>
+        </select></label
+    >
+    <label class="grow"
+        >Kode transaksi<input
+            type="search"
+            name="kode"
+            value="{{.Data.Filter.Kode}}"
+            placeholder="PJ..."
+    /></label>
     <button class="btn" type="submit">Terapkan</button>
 </form>
 <section class="cards compact">
-    <article class="card"><span>Transaksi</span><strong>{{len .Data.Transaksi}}</strong></article>
-    <article class="card"><span>Omzet</span><strong>{{rupiah .Data.Omzet}}</strong></article>
-    <article class="card"><span>Rata-rata</span><strong>{{rupiah .Data.RataRata}}</strong></article>
+    <article class="card">
+        <span>Transaksi</span><strong>{{len .Data.Transaksi}}</strong>
+    </article>
+    <article class="card">
+        <span>Omzet</span><strong>{{rupiah .Data.Omzet}}</strong>
+    </article>
+    <article class="card">
+        <span>Rata-rata</span><strong>{{rupiah .Data.RataRata}}</strong>
+    </article>
 </section>
 <section class="panel table-wrap">
     <table>
@@ -48,7 +73,11 @@
                 <td>{{rupiah .Total}}</td>
                 <td>{{rupiah .Bayar}}</td>
                 <td>{{rupiah .Kembali}}</td>
-                <td><a class="btn btn-small" href="/penjualan/{{.ID}}">Detail</a></td>
+                <td>
+                    <a class="btn btn-small" href="/penjualan/{{.ID}}"
+                        >Detail</a
+                    >
+                </td>
             </tr>
             {{else}}
             <tr>

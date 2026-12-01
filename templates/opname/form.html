@@ -1,10 +1,97 @@
 {{define "content"}}
-<div class="page-head"><div><h1>Opname Baru</h1><p class="muted">Masukkan jumlah fisik. Selisih dicatat, bukan ditimpa diam-diam.</p></div><a class="btn" href="/opname">Kembali</a></div>
+<div class="page-head">
+    <div>
+        <h1>Opname Baru</h1>
+        <p class="muted">
+            Masukkan jumlah fisik. Selisih dicatat, bukan ditimpa diam-diam.
+        </p>
+    </div>
+    <a class="btn" href="/opname">Kembali</a>
+</div>
 <form method="post" action="/opname">
-<section class="panel"><div class="form-grid three"><label>Tanggal<input type="date" name="tanggal" value="{{.Data.Tanggal}}" required></label><label class="span-2">Catatan<input name="catatan" value="{{.Data.Catatan}}" placeholder="Contoh: opname akhir bulan"></label></div></section>
-<section class="panel"><div class="section-head"><h2>Hitung Per Batch</h2><label class="compact-input">Cari<input type="search" placeholder="Obat / batch..."></label></div><div class="table-wrap"><table class="opname-table"><thead><tr><th>Obat</th><th>No. Batch</th><th>ED</th><th>Stok Sistem</th><th>Stok Fisik</th><th>Selisih</th><th>Alasan Selisih</th></tr></thead><tbody>
-{{range .Data.Baris}}<tr><td>{{.Obat}}</td><td>{{.NoBatch}}<input type="hidden" name="batch_id" value="{{.BatchID}}"></td><td>{{tanggal .ExpiredAt}}</td><td>{{.StokSistem}} {{.Satuan}}</td><td><input class="table-input opname-count" type="number" min="0" name="fisik_{{.BatchID}}" value="{{.Fisik}}" data-system="{{.StokSistem}}"></td><td class="stock-diff">—</td><td><input class="table-input" name="alasan_{{.BatchID}}" value="{{.Alasan}}" maxlength="255"></td></tr>
-{{else}}<tr><td colspan="7" class="muted">Belum ada batch.</td></tr>{{end}}
-</tbody></table></div><div class="form-actions"><a class="btn" href="/opname">Batal</a><button class="btn btn-primary" type="submit">Finalisasi Opname</button></div></section>
+    <section class="panel">
+        <div class="form-grid three">
+            <label
+                >Tanggal<input
+                    type="date"
+                    name="tanggal"
+                    value="{{.Data.Tanggal}}"
+                    required /></label
+            ><label class="span-2"
+                >Catatan<input
+                    name="catatan"
+                    value="{{.Data.Catatan}}"
+                    placeholder="Contoh: opname akhir bulan"
+            /></label>
+        </div>
+    </section>
+    <section class="panel">
+        <div class="section-head">
+            <h2>Hitung Per Batch</h2>
+            <label class="compact-input"
+                >Cari<input type="search" placeholder="Obat / batch..."
+            /></label>
+        </div>
+        <div class="table-wrap">
+            <table class="opname-table">
+                <thead>
+                    <tr>
+                        <th>Obat</th>
+                        <th>No. Batch</th>
+                        <th>ED</th>
+                        <th>Stok Sistem</th>
+                        <th>Stok Fisik</th>
+                        <th>Selisih</th>
+                        <th>Alasan Selisih</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{range .Data.Baris}}
+                    <tr>
+                        <td>{{.Obat}}</td>
+                        <td>
+                            {{.NoBatch}}<input
+                                type="hidden"
+                                name="batch_id"
+                                value="{{.BatchID}}"
+                            />
+                        </td>
+                        <td>{{tanggal .ExpiredAt}}</td>
+                        <td>{{.StokSistem}} {{.Satuan}}</td>
+                        <td>
+                            <input
+                                class="table-input opname-count"
+                                type="number"
+                                min="0"
+                                name="fisik_{{.BatchID}}"
+                                value="{{.Fisik}}"
+                                data-system="{{.StokSistem}}"
+                            />
+                        </td>
+                        <td class="stock-diff">—</td>
+                        <td>
+                            <input
+                                class="table-input"
+                                name="alasan_{{.BatchID}}"
+                                value="{{.Alasan}}"
+                                maxlength="255"
+                            />
+                        </td>
+                    </tr>
+                    {{else}}
+                    <tr>
+                        <td colspan="7" class="muted">Belum ada batch.</td>
+                    </tr>
+                    {{end}}
+                </tbody>
+            </table>
+        </div>
+        <div class="form-actions">
+            <a class="btn" href="/opname">Batal</a
+            ><button class="btn btn-primary" type="submit">
+                Finalisasi Opname
+            </button>
+        </div>
+    </section>
 </form>
 {{end}}

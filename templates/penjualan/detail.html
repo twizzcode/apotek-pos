@@ -2,11 +2,15 @@
 <div class="page-head">
     <div>
         <h1>{{.Data.Kode}}</h1>
-        <p class="muted">{{.Data.Tanggal.Format "02 Jan 2006, 15:04"}} · {{.Data.Kasir}}</p>
+        <p class="muted">
+            {{.Data.Tanggal.Format "02 Jan 2006, 15:04"}} · {{.Data.Kasir}}
+        </p>
     </div>
     <div class="actions">
         <a class="btn" href="/penjualan">Kembali</a>
-        <a class="btn btn-primary" href="/penjualan/{{.Data.ID}}/struk">Cetak Struk</a>
+        <a class="btn btn-primary" href="/penjualan/{{.Data.ID}}/struk"
+            >Cetak Struk</a
+        >
     </div>
 </div>
 <section class="panel table-wrap">
@@ -30,7 +34,10 @@
                 <td>{{rupiah $item.Harga}}</td>
                 <td>
                     {{range $item.Batch}}
-                    <span class="chip">{{.NoBatch}} · {{.QtyDasar}} {{$item.SatuanDasar}}</span>
+                    <span class="chip"
+                        >{{.NoBatch}} · {{.QtyDasar}}
+                        {{$item.SatuanDasar}}</span
+                    >
                     {{end}}
                 </td>
                 <td>{{rupiah $item.Subtotal}}</td>

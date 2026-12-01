@@ -11,15 +11,28 @@
 <div class="cashier-grid">
     <section>
         <form class="panel search-box" method="get" action="/kasir">
-            <label>Cari obat<input type="search" name="q" value="{{.Query}}" placeholder="Ketik nama obat, lalu Enter"
-                    autofocus /></label>
+            <label
+                >Cari obat<input
+                    type="search"
+                    name="q"
+                    value="{{.Query}}"
+                    placeholder="Ketik nama obat, lalu Enter"
+                    autofocus
+            /></label>
         </form>
         <div class="product-grid">
             {{range $o := .Data}}{{range $s := $o.Satuan}}
-            <button class="product-card" type="button" data-add-cart="{{$o.Nama}}|{{$s.Nama}}|{{$s.HargaJual}}"
-                data-obat-id="{{$o.ID}}" data-obat-satuan-id="{{$s.ID}}">
-                <strong>{{$o.Nama}}</strong><span>{{$s.Nama}} · isi {{$s.Isi}}</span><small>Stok: {{$s.StokTersedia}}
-                    {{$s.Nama}}</small><b>{{rupiah $s.HargaJual}}</b>
+            <button
+                class="product-card"
+                type="button"
+                data-add-cart="{{$o.Nama}}|{{$s.Nama}}|{{$s.HargaJual}}"
+                data-obat-id="{{$o.ID}}"
+                data-obat-satuan-id="{{$s.ID}}"
+            >
+                <strong>{{$o.Nama}}</strong
+                ><span>{{$s.Nama}} · isi {{$s.Isi}}</span
+                ><small>Stok: {{$s.StokTersedia}} {{$s.Nama}}</small
+                ><b>{{rupiah $s.HargaJual}}</b>
             </button>
             {{end}}{{else}}
             <p class="muted">Obat tidak ditemukan atau stok kosong.</p>
@@ -39,7 +52,13 @@
         <div class="cart-total">
             <span>Total</span><strong data-cart-total>Rp0</strong>
         </div>
-        <label>Uang dibayar<input type="number" min="0" placeholder="0" data-payment /></label>
+        <label
+            >Uang dibayar<input
+                type="number"
+                min="0"
+                placeholder="0"
+                data-payment
+        /></label>
         <div class="change">
             <span>Kembalian</span><strong data-change>Rp0</strong>
         </div>

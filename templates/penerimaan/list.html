@@ -1,18 +1,64 @@
 {{define "content"}}
-<div class="page-head"><div><h1>Penerimaan Barang</h1><p class="muted">Faktur masuk dari PBF dan batch yang diterima</p></div><a class="btn btn-primary" href="/penerimaan/tambah">+ Penerimaan Baru</a></div>
-{{if .Error}}<div class="alert alert-error">{{.Error}}</div>{{end}}
-{{if .Pesan}}<div class="alert alert-success">{{.Pesan}}</div>{{end}}
+<div class="page-head">
+    <div>
+        <h1>Penerimaan Barang</h1>
+        <p class="muted">Faktur masuk dari PBF dan batch yang diterima</p>
+    </div>
+    <a class="btn btn-primary" href="/penerimaan/tambah">+ Penerimaan Baru</a>
+</div>
+{{if .Error}}
+<div class="alert alert-error">{{.Error}}</div>
+{{end}} {{if .Pesan}}
+<div class="alert alert-success">{{.Pesan}}</div>
+{{end}}
 <form class="filter-bar" method="get" action="/penerimaan">
-    <label>Dari<input type="date" name="dari" value="{{.Data.Dari}}"></label>
-    <label>Sampai<input type="date" name="sampai" value="{{.Data.Sampai}}"></label>
-    <label class="grow">PBF / Faktur<input type="search" name="q" value="{{.Data.Query}}" placeholder="Cari..."></label>
+    <label>Dari<input type="date" name="dari" value="{{.Data.Dari}}" /></label>
+    <label
+        >Sampai<input type="date" name="sampai" value="{{.Data.Sampai}}"
+    /></label>
+    <label class="grow"
+        >PBF / Faktur<input
+            type="search"
+            name="q"
+            value="{{.Data.Query}}"
+            placeholder="Cari..."
+    /></label>
     <button class="btn" type="submit">Terapkan</button>
 </form>
-<section class="panel table-wrap"><table><thead><tr><th>Faktur</th><th>Tanggal</th><th>PBF</th><th>Item</th><th>Total</th><th>Petugas</th><th>Aksi</th></tr></thead><tbody>
-{{range .Data.Daftar}}
-<tr><td><strong>{{.NoFaktur}}</strong></td><td>{{tanggal .Tanggal}}</td><td>{{.PBF}}</td><td>{{.JumlahItem}} item</td><td>{{rupiah .Total}}</td><td>{{.Petugas}}</td><td><a class="btn btn-small" href="/penerimaan/{{.ID}}">Detail</a></td></tr>
-{{else}}
-<tr><td colspan="7" class="muted">Belum ada riwayat penerimaan.</td></tr>
-{{end}}
-</tbody></table></section>
+<section class="panel table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Faktur</th>
+                <th>Tanggal</th>
+                <th>PBF</th>
+                <th>Item</th>
+                <th>Total</th>
+                <th>Petugas</th>
+                <th>Aksi</th>
+            </tr>
+        </thead>
+        <tbody>
+            {{range .Data.Daftar}}
+            <tr>
+                <td><strong>{{.NoFaktur}}</strong></td>
+                <td>{{tanggal .Tanggal}}</td>
+                <td>{{.PBF}}</td>
+                <td>{{.JumlahItem}} item</td>
+                <td>{{rupiah .Total}}</td>
+                <td>{{.Petugas}}</td>
+                <td>
+                    <a class="btn btn-small" href="/penerimaan/{{.ID}}"
+                        >Detail</a
+                    >
+                </td>
+            </tr>
+            {{else}}
+            <tr>
+                <td colspan="7" class="muted">Belum ada riwayat penerimaan.</td>
+            </tr>
+            {{end}}
+        </tbody>
+    </table>
+</section>
 {{end}}

@@ -1,55 +1,51 @@
-
 {{define "content"}}
 <div class="page-head">
     <div>
         <h1>{{.Data.Nama}}</h1>
         <p class="muted">
-            Satuan dasar: {{.Data.SatuanDasar}} ·
-            {{if .Data.Aktif}}
-                <span class="badge">Aktif</span>
+            Satuan dasar: {{.Data.SatuanDasar}} · {{if .Data.Aktif}}
+            <span class="badge">Aktif</span>
             {{else}}
-                <span class="badge badge-warning">Nonaktif</span>
+            <span class="badge badge-warning">Nonaktif</span>
             {{end}}
         </p>
     </div>
 
-    
     <div class="actions">
         <a class="btn" href="/obat">Kembali</a>
 
         {{if eq .User.Role "admin"}}
-            <a class="btn btn-primary" href="/obat/{{.Data.ID}}/edit">
-                Edit
-            </a>
+        <a class="btn btn-primary" href="/obat/{{.Data.ID}}/edit"> Edit </a>
 
-            <form method="POST"
-                action="/obat/{{.Data.ID}}/hapus"
-                onsubmit="return confirm('Yakin ingin menghapus obat ini?')">
-                <button type="submit" class="btn btn-danger">
-                    Hapus
-                </button>
-            </form>
+        <form
+            method="POST"
+            action="/obat/{{.Data.ID}}/hapus"
+            onsubmit="return confirm('Yakin ingin menghapus obat ini?');"
+        >
+            <button type="submit" class="btn btn-danger">Hapus</button>
+        </form>
 
         {{if .Data.Aktif}}
-        <form method="POST"
+        <form
+            method="POST"
             action="/obat/{{.Data.ID}}/status"
-            onsubmit="return confirm('Yakin ingin menonaktifkan obat ini?')">
-            <input type="hidden" name="aktif" value="0">
+            onsubmit="return confirm('Yakin ingin menonaktifkan obat ini?');"
+        >
+            <input type="hidden" name="aktif" value="0" />
             <button type="submit" class="btn btn-danger">
                 Nonaktifkan Obat
             </button>
         </form>
         {{else}}
-        <form method="POST"
+        <form
+            method="POST"
             action="/obat/{{.Data.ID}}/status"
-            onsubmit="return confirm('Yakin ingin mengaktifkan obat ini?')">
-            <input type="hidden" name="aktif" value="1">
-            <button type="submit" class="btn btn-primary">
-                Aktifkan Obat
-            </button>
+            onsubmit="return confirm('Yakin ingin mengaktifkan obat ini?');"
+        >
+            <input type="hidden" name="aktif" value="1" />
+            <button type="submit" class="btn btn-primary">Aktifkan Obat</button>
         </form>
-        {{end}}
-        {{end}}
+        {{end}} {{end}}
     </div>
 </div>
 
@@ -126,11 +122,9 @@
                 <td>{{.Stok}}</td>
                 <td>
                     {{if eq .Status "Layak jual"}}
-                        <span class="badge">Layak jual</span>
+                    <span class="badge">Layak jual</span>
                     {{else}}
-                        <span class="badge badge-warning">
-                            Blokir jual
-                        </span>
+                    <span class="badge badge-warning"> Blokir jual </span>
                     {{end}}
                 </td>
             </tr>

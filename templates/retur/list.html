@@ -1,8 +1,58 @@
 {{define "content"}}
-<div class="page-head"><div><h1>Retur Penjualan</h1><p class="muted">Pengembalian obat terlacak ke batch penjualan asal</p></div><a class="btn btn-primary" href="/retur/tambah">+ Retur Baru</a></div>
-<form class="filter-bar" method="get" action="/retur"><label>Dari<input type="date" name="dari" value="{{.Data.Dari}}"></label><label>Sampai<input type="date" name="sampai" value="{{.Data.Sampai}}"></label><label class="grow">Kode retur / penjualan<input type="search" name="kode" value="{{.Data.Kode}}" placeholder="Cari kode..."></label><button class="btn" type="submit">Terapkan</button></form>
-<section class="panel table-wrap"><table><thead><tr><th>Kode Retur</th><th>Tanggal</th><th>Transaksi Asal</th><th>Petugas</th><th>Item</th><th>Refund</th><th>Aksi</th></tr></thead><tbody>
-{{range .Data.Daftar}}<tr><td><strong>{{.Kode}}</strong></td><td>{{tanggal .Tanggal}}</td><td>{{.KodePenjualan}}</td><td>{{.Petugas}}</td><td>{{.JumlahItem}}</td><td>{{rupiah .TotalRefund}}</td><td><a class="btn btn-small" href="/retur/{{.ID}}">Detail</a></td></tr>
-{{else}}<tr><td colspan="7" class="muted">Belum ada retur.</td></tr>{{end}}
-</tbody></table></section>
+<div class="page-head">
+    <div>
+        <h1>Retur Penjualan</h1>
+        <p class="muted">Pengembalian obat terlacak ke batch penjualan asal</p>
+    </div>
+    <a class="btn btn-primary" href="/retur/tambah">+ Retur Baru</a>
+</div>
+<form class="filter-bar" method="get" action="/retur">
+    <label>Dari<input type="date" name="dari" value="{{.Data.Dari}}" /></label
+    ><label
+        >Sampai<input
+            type="date"
+            name="sampai"
+            value="{{.Data.Sampai}}" /></label
+    ><label class="grow"
+        >Kode retur / penjualan<input
+            type="search"
+            name="kode"
+            value="{{.Data.Kode}}"
+            placeholder="Cari kode..." /></label
+    ><button class="btn" type="submit">Terapkan</button>
+</form>
+<section class="panel table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Kode Retur</th>
+                <th>Tanggal</th>
+                <th>Transaksi Asal</th>
+                <th>Petugas</th>
+                <th>Item</th>
+                <th>Refund</th>
+                <th>Aksi</th>
+            </tr>
+        </thead>
+        <tbody>
+            {{range .Data.Daftar}}
+            <tr>
+                <td><strong>{{.Kode}}</strong></td>
+                <td>{{tanggal .Tanggal}}</td>
+                <td>{{.KodePenjualan}}</td>
+                <td>{{.Petugas}}</td>
+                <td>{{.JumlahItem}}</td>
+                <td>{{rupiah .TotalRefund}}</td>
+                <td>
+                    <a class="btn btn-small" href="/retur/{{.ID}}">Detail</a>
+                </td>
+            </tr>
+            {{else}}
+            <tr>
+                <td colspan="7" class="muted">Belum ada retur.</td>
+            </tr>
+            {{end}}
+        </tbody>
+    </table>
+</section>
 {{end}}
